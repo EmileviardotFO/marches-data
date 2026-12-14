@@ -97,3 +97,19 @@ L'IA locale interroge ces vues et écrit ses synthèses dans le coffre Obsidian 
 
 ## Prochaines sources (ordre validé par Emile)
 OpenFIGI (identifiants), GLEIF (LEI des émetteurs), FRED (macro US, CSV sans clé), source de cours alternative pour recouper Yahoo.
+
+## Nouvelles sources (14/12/2026)
+| Source | Contenu | Cadence (UTC) | Volume au premier passage |
+|---|---|---|---|
+| `fred` | 39 séries macro US (`config/fred_series.txt`), CSV public sans clé | lun-ven 21:27 | 190 684 observations |
+| `gleif` | entités LEI (golden copy) + correspondance ISIN→LEI, CC0 | dim. 04:41 | 3 527 236 entités · 9 596 285 ISIN→LEI |
+| `openfigi` | ISIN FIRDS (actions ES/EP/EC/EF/EL/ED, fonds/ETF CE/CI — **pas EY**, produits structurés) → tickers, places, FIGI | toutes les 2 h jusqu'à couverture, puis rafraîchissement à 90 jours | ≈ 49 cotations par ISIN, 97,6 % rapprochés |
+| `prices_stooq` | recoupement des cours Yahoo | **désactivé** (`actif: false`) : Stooq renvoie une page HTML aux serveurs GitHub | — |
+
+Clé facultative `OPENFIGI_KEY` (gratuite) : 100 fois plus rapide. Une source alternative de cours à clé gratuite reste à choisir pour le recoupement.
+Diagnostic : workflow « Diagnostic » (`checks/inspect.py`) — comptages et données ouvertes uniquement, car les journaux du dépôt public sont lisibles par tous.
+
+## Calendrier quotidien (UTC = heure des Féroé en hiver)
+00:17 CoinGecko · toutes les 2 h OpenFIGI (tant qu'il reste des ISIN) · toutes les 3 h backfill cours + crypto (s'arrête seul quand fini) ·
+lun. 05:47 FIRDS · dim. 03:23 SEC Facts · dim. 04:41 GLEIF · 06:13 SEC tickers · 06:53 rapports (santé publique, screeners → cerveau) ·
+lun-ven 16:37 BCE · lun-ven 21:27 FRED · lun-ven 22:43 cours Yahoo.
