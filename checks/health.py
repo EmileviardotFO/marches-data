@@ -28,6 +28,8 @@ def build():
     st = Store(); rep = {"date": today(), "sources": {}, "coverage": {}, "quality": {}, "costs": {}, "alerts": []}
     files_month = 0
     for src, cfg in SOURCES.items():
+        if cfg.get("actif") is False:
+            continue
         runs = last_runs(st, src)
         ok = [r for r in runs if r["status"] == "ok"]; last = runs[-1] if runs else None
         obs = next((r.get("obs_max_date") for r in reversed(runs) if r.get("obs_max_date")), None)

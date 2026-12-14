@@ -1,6 +1,5 @@
-name: Stooq — recoupement des cours
+name: Stooq — recoupement des cours (désactivé, manuel)
 on:
-  schedule: [{cron: "13 23 * * 1-5"}]
   workflow_dispatch:
     inputs:
       mode: {type: choice, options: [incremental, backfill], default: incremental}
