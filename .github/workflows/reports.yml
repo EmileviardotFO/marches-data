@@ -32,12 +32,15 @@ jobs:
       - name: Screeners → coffre privé cerveau
         if: env.CERVEAU_TOKEN != ''
         run: |
-          ls out/screeners/*.md >/dev/null 2>&1 || { echo "pas de screener aujourd'hui"; exit 0; }
+          shopt -s nullglob
           git clone --depth 1 "https://x-access-token:${CERVEAU_TOKEN}@github.com/EmileviardotFO/cerveau.git" /tmp/cerveau
           D="/tmp/cerveau/20 Patrimoine/Bourse/Marchés quotidiens/Screeners"; mkdir -p "$D"
           for f in out/screeners/*.md; do n=$(basename "$f" .md); cp "$f" "$D/Screeners $n.md"; done
+          S=$(ls docs/rapports/sante/*.md | sort | tail -1)
+          { printf -- "---\ntype: suivi\nagent: marches-data\nmaj: %s\n---\n" "$(date -u +%F)"; echo "> Note réécrite chaque matin par le workflow de rapports de marches-data (ne pas modifier à la main). Suivi du projet : [[Invest Outlook — Projet]]."; echo; cat "$S"; } \
+            > "/tmp/cerveau/20 Patrimoine/Bourse/Marchés quotidiens/Santé du socle de données.md"
           cd /tmp/cerveau && git config user.name "marches-data bot" && git config user.email "actions@users.noreply.github.com"
-          git add -A && (git diff --cached --quiet || git commit -m "screeners: $(date -u +%F)")
+          git add -A && (git diff --cached --quiet || git commit -m "marches-data: screeners et santé du socle $(date -u +%F)")
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 10; done
       - name: Échec si alerte
         run: python -c "import json,glob;r=json.load(open(sorted(glob.glob('docs/rapports/sante/*.json'))[-1]));import sys;print(r['alerts']);sys.exit(1 if any(('erreur' in a) or ('partiel' in a) or ('anciennes' in a) for a in r['alerts']) else 0)"
