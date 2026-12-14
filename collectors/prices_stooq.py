@@ -24,7 +24,7 @@ def sample(run, n):
     return list(dict.fromkeys(FIXED + rnd.sample(pool, min(n, len(pool)))))
 
 def fetch(t, start):
-    r = http_get(URL, params={"s": f"{t}.us", "i": "d", "d1": start.replace("-", "")}, timeout=30, tries=2)
+    r = http_get(URL, params={"s": f"{t}.us", "i": "d", "d1": start.replace("-", "")}, timeout=15, tries=1)
     txt = r.text
     if not txt.lower().startswith("date"):                           # « Brak danych », page d'avertissement, clé exigée…
         raise ValueError(txt[:80].replace("\n", " "))
@@ -36,10 +36,16 @@ def collect(run, mode, args):
     n = args.limit or (300 if mode == "incremental" else 1000)
     start = "1990-01-01" if mode == "backfill" else (pd.Timestamp.today() - pd.Timedelta(days=30)).date().isoformat()
     tick = sample(run, n); frames, errs = [], {}
-    for t in tick:
+    try:                                                              # sonde : si Stooq refuse, on s'arrête tout de suite
+        frames.append(fetch("aapl", start))
+    except Exception as e:
+        raise RuntimeError(f"Stooq inaccessible ou refuse les téléchargements : {e}")
+    budget = time.time() + 60 * 20
+    for t in tick[1:]:
+        if time.time() > budget: errs[t] = "budget de temps"; continue
         try: frames.append(fetch(t, start))
         except Exception as e: errs[t] = str(e)[:80]
-        time.sleep(0.7)
+        time.sleep(0.5)
     if len(errs) > 0.8 * len(tick):
         raise RuntimeError(f"Stooq refuse presque tout ({len(errs)}/{len(tick)}) — exemple : {next(iter(errs.values()))}")
     df = pd.concat(frames) if frames else pd.DataFrame()
