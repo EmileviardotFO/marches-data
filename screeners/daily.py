@@ -24,7 +24,10 @@ def currency_case():
 def table(rows, cols):
     if not rows: return ["_aucun_"]
     out = ["| " + " | ".join(cols) + " |", "|" + "---|" * len(cols)]
-    for r in rows: out.append("| " + " | ".join(f"{x:.1f}" if isinstance(x, float) else str(x) for x in r) + " |")
+    def f(x):
+        if not isinstance(x, float): return str(x)
+        return f"{x:.1f}" if abs(x) >= 10 or x == 0 else f"{x:.4g}"      # petits cours lisibles (0.0123, 0.000045)
+    for r in rows: out.append("| " + " | ".join(f(x) for x in r) + " |")
     return out
 
 def run():
