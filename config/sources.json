@@ -1,14 +1,113 @@
 {
-  "ecb_fx":      {"cadence_hours": 30,  "fraicheur_jours_ouvres": 2, "licence": "BCE — réutilisation libre avec mention de la source", "keep_raw": true,
-                  "seuils": {"incremental": {"min_lignes": 20}, "backfill": {"min_lignes": 150000}}},
-  "sec_tickers": {"cadence_hours": 30,  "licence": "SEC — domaine public (US)", "keep_raw": true,
-                  "seuils": {"incremental": {"min_lignes": 9000}}},
-  "sec_facts":   {"cadence_hours": 200, "fraicheur_jours_ouvres": 7, "licence": "SEC — domaine public (US)", "keep_raw": false, "note": "brut trop volumineux (zip >1 Go) : on garde l'extraction",
-                  "seuils": {"incremental": {"min_lignes": 1000}, "backfill": {"min_lignes": 10000000}}},
-  "coingecko":   {"cadence_hours": 30,  "fraicheur_jours_ouvres": 1, "licence": "CoinGecko Demo — usage personnel, attribution requise, pas de redistribution", "keep_raw": false,
-                  "seuils": {"incremental": {"min_lignes": 30000, "min_couverture_pct": 75}}},
-  "firds":       {"cadence_hours": 200, "fraicheur_jours_ouvres": 10, "licence": "ESMA — réutilisation autorisée avec mention", "keep_raw": false, "note": "fichiers XML très volumineux : on garde l'extraction et les liens sources",
-                  "seuils": {"incremental": {"min_lignes": 500000}, "backfill": {"min_lignes": 500000}}},
-  "prices_yahoo":{"cadence_hours": 30,  "fraicheur_jours_ouvres": 2, "licence": "Yahoo Finance — usage personnel, pas de redistribution : stockage privé R2 uniquement", "keep_raw": false,
-                  "seuils": {"incremental": {"min_couverture_pct": 85}, "backfill": {"min_couverture_pct": 60}}}
+ "ecb_fx": {
+  "cadence_hours": 30,
+  "fraicheur_jours_ouvres": 2,
+  "licence": "BCE — réutilisation libre avec mention de la source",
+  "keep_raw": true,
+  "seuils": {
+   "incremental": {
+    "min_lignes": 20
+   },
+   "backfill": {
+    "min_lignes": 150000
+   }
+  }
+ },
+ "sec_tickers": {
+  "cadence_hours": 30,
+  "licence": "SEC — domaine public (US)",
+  "keep_raw": true,
+  "seuils": {
+   "incremental": {
+    "min_lignes": 9000
+   }
+  }
+ },
+ "sec_facts": {
+  "cadence_hours": 200,
+  "fraicheur_jours_ouvres": 7,
+  "licence": "SEC — domaine public (US)",
+  "keep_raw": false,
+  "note": "brut trop volumineux (zip >1 Go) : on garde l'extraction",
+  "seuils": {
+   "incremental": {
+    "min_lignes": 1000
+   },
+   "backfill": {
+    "min_lignes": 10000000
+   }
+  }
+ },
+ "coingecko": {
+  "cadence_hours": 30,
+  "fraicheur_jours_ouvres": 1,
+  "licence": "CoinGecko Demo — usage personnel, attribution requise, pas de redistribution",
+  "keep_raw": false,
+  "seuils": {
+   "incremental": {
+    "min_lignes": 30000,
+    "min_couverture_pct": 75
+   }
+  }
+ },
+ "firds": {
+  "cadence_hours": 200,
+  "fraicheur_jours_ouvres": 10,
+  "licence": "ESMA — réutilisation autorisée avec mention",
+  "keep_raw": false,
+  "note": "fichiers XML très volumineux : on garde l'extraction et les liens sources",
+  "seuils": {
+   "incremental": {
+    "min_lignes": 500000
+   },
+   "backfill": {
+    "min_lignes": 500000
+   }
+  }
+ },
+ "prices_yahoo": {
+  "cadence_hours": 30,
+  "fraicheur_jours_ouvres": 2,
+  "licence": "Yahoo Finance — usage personnel, pas de redistribution : stockage privé R2 uniquement",
+  "keep_raw": false,
+  "seuils": {
+   "incremental": {
+    "min_couverture_pct": 85
+   },
+   "backfill": {
+    "min_couverture_pct": 60
+   }
+  }
+ },
+ "fred": {
+  "cadence_hours": 30,
+  "fraicheur_jours_ouvres": 4,
+  "licence": "FRED — séries majoritairement publiques, certaines de tiers : stockage privé R2, pas de redistribution",
+  "keep_raw": false,
+  "seuils": {
+   "incremental": {
+    "min_lignes": 3000,
+    "min_couverture_pct": 90
+   },
+   "backfill": {
+    "min_lignes": 200000,
+    "min_couverture_pct": 90
+   }
+  }
+ },
+ "gleif": {
+  "cadence_hours": 200,
+  "fraicheur_jours_ouvres": 8,
+  "licence": "GLEIF — CC0 (domaine public)",
+  "keep_raw": false,
+  "note": "fichiers de plusieurs Go : on garde l'extraction et les liens",
+  "seuils": {
+   "incremental": {
+    "min_lignes": 5000000
+   },
+   "backfill": {
+    "min_lignes": 5000000
+   }
+  }
+ }
 }

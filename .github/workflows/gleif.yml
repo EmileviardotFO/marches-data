@@ -1,0 +1,16 @@
+name: GLEIF — identifiants des émetteurs (LEI, ISIN→LEI)
+on:
+  schedule: [{cron: "41 4 * * 0"}]
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: incremental}
+      limit: {type: string, default: "0"}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with:
+      module: gleif
+      mode: ${{ inputs.mode || 'incremental' }}
+      limit: ${{ inputs.limit || '0' }}
+      timeout: 90
+    secrets: inherit
