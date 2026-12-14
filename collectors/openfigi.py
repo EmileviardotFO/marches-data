@@ -19,11 +19,13 @@ def schema():
     return pa.schema([(c, pa.string()) for c in ["isin", "status"] + FIELDS + ["source", "source_url", "published_at", "collected_at", "run_id"]])
 
 def universe(run):
-    """ISIN actions (CFI E…) et fonds/ETF (CFI C…) encore actifs, dernière publication FIRDS ; moins ceux déjà rapprochés récemment."""
+    """ISIN d'actions (CFI ES, EP, EC, EF, EL, ED — pas EY : produits structurés) et de fonds/ETF (CE, CI) encore actifs,
+    moins ceux déjà rapprochés récemment. Ordre : actions ordinaires, ETF, puis le reste."""
     con, root = connect(); y = int(today()[:4])
     firds = years_glob(root, "firds_instruments", [y - 1, y])
-    todo = con.execute(f"""SELECT DISTINCT isin, substr(cfi,1,1) k FROM read_parquet({firds}, union_by_name=true)
-        WHERE (cfi LIKE 'E%' OR cfi LIKE 'C%') AND (termination IS NULL OR termination >= CAST(current_date AS VARCHAR))""").df()
+    todo = con.execute(f"""SELECT DISTINCT isin, CASE substr(cfi,1,2) WHEN 'ES' THEN 0 WHEN 'CE' THEN 1 WHEN 'ED' THEN 2 WHEN 'CI' THEN 3 ELSE 4 END k
+        FROM read_parquet({firds}, union_by_name=true)
+        WHERE substr(cfi,1,2) IN ('ES','EP','EC','EF','EL','ED','CE','CI') AND (termination IS NULL OR termination >= CAST(current_date AS VARCHAR))""").df()
     try:
         done = con.execute(f"""SELECT DISTINCT isin FROM read_parquet({years_glob(root, 'openfigi', [y - 1, y])}, union_by_name=true)
             WHERE CAST(collected_at AS TIMESTAMP) >= now() - INTERVAL {REFRESH_DAYS} DAY""").df()["isin"]
@@ -31,7 +33,7 @@ def universe(run):
     except FileNotFoundError:
         pass
     # actions d'abord, puis fonds/ETF
-    return todo.sort_values("k", ascending=False)["isin"].tolist()
+    return todo.sort_values(["k", "isin"])["isin"].tolist()
 
 def collect(run, mode, args):
     key = os.environ.get("OPENFIGI_KEY")
