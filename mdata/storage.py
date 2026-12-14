@@ -52,6 +52,12 @@ class Store:
         p = self.local / key
         return p.stat().st_size if p.exists() else 0
 
+    def any(self, prefix):
+        """Vrai s'il existe au moins un objet sous ce préfixe (une seule requête)."""
+        if self.s3:
+            return bool(self.s3.list_objects_v2(Bucket=BUCKET, Prefix=prefix, MaxKeys=1).get("KeyCount", 0))
+        return any(True for _ in self.list(prefix))
+
     def _head(self, key):
         try: self.s3.head_object(Bucket=BUCKET, Key=key); return True
         except Exception: return False

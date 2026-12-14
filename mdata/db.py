@@ -13,4 +13,10 @@ def connect():
     return con, root
 
 def years_glob(root, dataset, years):
-    return [f"{root}/curated/{dataset}/year={y}/*.parquet" for y in years]
+    """Motifs de lecture limités aux années réellement présentes (DuckDB échoue sur un motif sans fichier)."""
+    from .storage import Store
+    st = Store()
+    ok = [y for y in years if st.any(f"curated/{dataset}/year={y}/")]
+    if not ok:
+        raise FileNotFoundError(f"aucune donnée pour {dataset} ({years})")
+    return [f"{root}/curated/{dataset}/year={y}/*.parquet" for y in ok]
