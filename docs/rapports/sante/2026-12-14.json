@@ -1,0 +1,97 @@
+{
+ "date": "2026-12-14",
+ "sources": {
+  "ecb_fx": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:22:18.895445+00:00",
+   "âge (h)": 1.1,
+   "lignes (dernier)": 264469,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "44 devises, jusqu'au 2026-12-14"
+   ]
+  },
+  "sec_tickers": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:22:31.771531+00:00",
+   "âge (h)": 1.1,
+   "lignes (dernier)": 10348,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "10348 titres"
+   ]
+  },
+  "sec_facts": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:50:42.466495+00:00",
+   "âge (h)": 0.6,
+   "lignes (dernier)": 17806927,
+   "Mo vérifiés (dernier)": 156.1,
+   "dernière observation": "2026-12-11",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "faits déposés jusqu'au 2026-12-11 (relecture depuis l’origine)"
+   ]
+  },
+  "coingecko": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:30:36.994172+00:00",
+   "âge (h)": 1.0,
+   "lignes (dernier)": 37738,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "20828 monnaies référencées, 16910 avec marché"
+   ]
+  },
+  "firds": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:24:44.479007+00:00",
+   "âge (h)": 1.1,
+   "lignes (dernier)": 1731404,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "865702 instruments (publication du 2026-12-12)"
+   ]
+  },
+  "prices_yahoo": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:30:44.548421+00:00",
+   "âge (h)": 1.0,
+   "lignes (dernier)": 59418,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "10376 tickers demandés, 9195 avec cours, 1181 sans données (radiés, renommés ou limités), univers 10376"
+   ]
+  }
+ },
+ "coverage": {
+  "actions/ETF avec un cours < 7 jours": "? / 10376",
+  "instruments UE référencés (FIRDS)": 865702,
+  "sociétés US référencées (SEC)": 10348,
+  "crypto : backfill 365 j": "0 / 1000"
+ },
+ "quality": {},
+ "costs": {
+  "R2 stockage": "0.42 Go / 10 Go gratuits",
+  "R2 écritures du mois (≈)": "1132 / 1 000 000",
+  "CoinGecko appels du mois": "70 / 10000",
+  "GitHub Actions": "0 $ (dépôt public)"
+ },
+ "alerts": []
+}
