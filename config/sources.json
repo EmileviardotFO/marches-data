@@ -135,5 +135,16 @@
   },
   "actif": false,
   "note": "désactivé le 14/12/2026 : Stooq renvoie une page HTML aux serveurs GitHub (téléchargement refusé). À remplacer par une source à clé gratuite."
+ },
+ "prices_check": {
+  "cadence_hours": 30,
+  "fraicheur_jours_ouvres": 3,
+  "licence": "Tiingo et Twelve Data — usage interne : stockage privé R2",
+  "keep_raw": false,
+  "seuils": {
+   "incremental": {
+    "min_couverture_pct": 70
+   }
+  }
  }
 }
