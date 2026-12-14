@@ -44,23 +44,42 @@ def collect(run, mode, args):
         done = set(run.state.get("backfilled", []))
         todo = [t for t in tick if t not in done][: (args.limit or 1500)]; period = "max"
         if not todo: run.notes.append("backfill terminé"); return
-    frames, failed = [], 0
-    for i in range(0, len(todo), 200):
-        chunk = todo[i:i + 200]
+    frames, missing = [], []
+
+    def fetch(batch, pause):
+        got = set()
         try:
-            df = download(chunk, period)
-            frames.append(df)
+            df = download(batch, period)
+            if not df.empty:
+                frames.append(df); got = set(df["ticker"].unique())
         except Exception as e:
-            failed += len(chunk); log.warning("lot %s en échec : %s", i, e)
-        time.sleep(2)
+            log.warning("lot en échec : %s", e)
+        time.sleep(pause)
+        return [t for t in batch if t not in got]
+
+    for i in range(0, len(todo), 100):
+        missing += fetch(todo[i:i + 100], 3)
         if mode == "backfill" and frames and sum(len(f) for f in frames) > 2_000_000:
             write_by_year(run, "prices_daily", run.stamp(pd.concat(frames), SRC, today()), "date", name=f"{run.id}-{i}"); frames = []
+    # Seconde passe : Yahoo limite le débit (429) sans lever d'erreur — on redemande les absents, plus lentement.
+    if missing:
+        log.info("%s tickers sans données, seconde passe", len(missing)); time.sleep(60)
+        retry, missing = missing, []
+        for i in range(0, len(retry), 25):
+            missing += fetch(retry[i:i + 25], 5)
+    failed = len(missing)
+    run.state["missing_sample"] = missing[:200]
     if frames:
         write_by_year(run, "prices_daily", run.stamp(pd.concat(frames), SRC, today()), "date")
     if mode == "backfill":
-        run.state["backfilled"] = sorted(set(run.state.get("backfilled", [])) | set(todo))
+        # un ticker sans données est retenté une fois au passage suivant, puis classé (radié / inconnu de Yahoo)
+        prev = set(run.state.get("backfill_missing", []))
+        ok = set(todo) - set(missing)
+        run.state["backfilled"] = sorted(set(run.state.get("backfilled", [])) | ok | (set(missing) & prev))
+        run.state["backfill_missing"] = sorted(set(missing) - prev)
     run.state["universe"] = len(tick)
-    run.notes.append(f"{len(todo)} tickers demandés, {failed} en échec, univers {len(tick)}")
+    run.state["coverage_pct"] = round(100 * (len(todo) - failed) / len(todo), 1)
+    run.notes.append(f"{len(todo)} tickers demandés, {len(todo) - failed} avec cours, {failed} sans données (radiés, renommés ou limités), univers {len(tick)}")
 
 if __name__ == "__main__":
     main("prices_yahoo", collect)

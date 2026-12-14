@@ -81,6 +81,7 @@ class Store:
     def put_parquet(self, key, df: pd.DataFrame):
         if df is None or df.empty:
             return 0
+        df = _clean_types(df)
         buf = io.BytesIO(); df.to_parquet(buf, index=False, compression="zstd")
         self.put_bytes(key, buf.getvalue(), "application/vnd.apache.parquet")
         return len(df)
@@ -88,3 +89,21 @@ class Store:
     def get_parquet(self, key):
         b = self.get_bytes(key)
         return pd.read_parquet(io.BytesIO(b)) if b else None
+
+
+def _clean_types(df: pd.DataFrame) -> pd.DataFrame:
+    """Colonnes « object » qui ne contiennent que des nombres (entiers géants mêlés à des décimaux,
+    fréquent chez CoinGecko et dans les XBRL de la SEC) → float64. Le reste devient du texte,
+    pour qu'Arrow n'échoue jamais sur un type mixte."""
+    df = df.copy()
+    for c in df.columns:
+        if df[c].dtype != object:
+            continue
+        s = df[c].dropna()
+        if s.empty:
+            continue
+        if s.map(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)).all():
+            df[c] = pd.to_numeric(df[c], errors="coerce").astype("float64")
+        elif not s.map(lambda v: isinstance(v, str)).all():
+            df[c] = df[c].map(lambda v: None if v is None or (isinstance(v, float) and v != v) else str(v))
+    return df
