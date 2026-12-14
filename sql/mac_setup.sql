@@ -21,3 +21,7 @@ CREATE OR REPLACE VIEW isin_lei AS SELECT * FROM read_parquet('r2://marches-data
   QUALIFY row_number() OVER (PARTITION BY isin ORDER BY collected_at DESC)=1;
 -- Exemple : émetteur d'un ETF ou d'une action européenne
 -- SELECT f.*, l.name, l.country FROM firds f LEFT JOIN isin_lei i USING (isin) LEFT JOIN lei l USING (lei) WHERE f.isin='IE00BFMXXD54';
+CREATE OR REPLACE VIEW figi AS SELECT * FROM read_parquet('r2://marches-data/curated/openfigi/*/*.parquet', union_by_name=true)
+  QUALIFY dense_rank() OVER (PARTITION BY isin ORDER BY collected_at DESC)=1;
+CREATE OR REPLACE VIEW prices_stooq AS SELECT * FROM read_parquet('r2://marches-data/curated/prices_stooq/*/*.parquet', union_by_name=true)
+  QUALIFY row_number() OVER (PARTITION BY ticker, date ORDER BY collected_at DESC)=1;

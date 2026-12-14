@@ -109,5 +109,29 @@
     "min_lignes": 5000000
    }
   }
+ },
+ "openfigi": {
+  "cadence_hours": 30,
+  "licence": "OpenFIGI — données ouvertes (licence MIT pour les identifiants FIGI)",
+  "keep_raw": false,
+  "seuils": {
+   "incremental": {
+    "min_couverture_pct": 30
+   },
+   "backfill": {
+    "min_couverture_pct": 30
+   }
+  }
+ },
+ "prices_stooq": {
+  "cadence_hours": 30,
+  "fraicheur_jours_ouvres": 2,
+  "licence": "Stooq — usage personnel : stockage privé R2",
+  "keep_raw": false,
+  "seuils": {
+   "incremental": {
+    "min_couverture_pct": 70
+   }
+  }
  }
 }

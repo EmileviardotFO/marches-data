@@ -1,0 +1,16 @@
+name: OpenFIGI — ISIN vers tickers et places de cotation
+on:
+  schedule: [{cron: "7 1-23/2 * * *"}]
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: incremental}
+      limit: {type: string, default: "0"}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with:
+      module: openfigi
+      mode: ${{ inputs.mode || 'incremental' }}
+      limit: ${{ inputs.limit || '0' }}
+      timeout: 60
+    secrets: inherit

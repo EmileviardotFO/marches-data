@@ -17,6 +17,7 @@ jobs:
       R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
       COINGECKO_KEY: ${{ secrets.COINGECKO_KEY }}
       SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+      OPENFIGI_KEY: ${{ secrets.OPENFIGI_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
