@@ -7,6 +7,7 @@ import time, pathlib
 import pandas as pd
 from mdata.run import main, write_by_year
 from mdata.util import today, log
+from mdata.quality import update_failures, is_presumed_unknown
 
 SRC = "https://finance.yahoo.com (yfinance)"
 
@@ -21,6 +22,11 @@ def universe(run):
         tick += [l.strip() for l in extra.read_text().splitlines() if l.strip() and not l.startswith("#")]
     return sorted(set(tick))
 
+import pyarrow as pa
+SCHEMA = pa.schema([("date", pa.string()), ("ticker", pa.string()), ("open", pa.float64()), ("high", pa.float64()), ("low", pa.float64()),
+                    ("close", pa.float64()), ("adj_close", pa.float64()), ("volume", pa.float64()),
+                    ("source", pa.string()), ("source_url", pa.string()), ("published_at", pa.string()), ("collected_at", pa.string()), ("run_id", pa.string())])
+
 def download(tickers, period):
     import yfinance as yf
     d = yf.download(tickers, period=period, interval="1d", group_by="ticker", auto_adjust=False, threads=True, progress=False)
@@ -33,53 +39,59 @@ def download(tickers, period):
     if "date" not in out.columns: out = out.rename(columns={out.columns[0]: "date"})
     out = out.dropna(subset=["close"])
     out["date"] = pd.to_datetime(out["date"]).dt.date.astype(str)
-    return out[[c for c in ["date", "ticker", "open", "high", "low", "close", "adj_close", "volume"] if c in out.columns]]
+    out = out.reindex(columns=["date", "ticker", "open", "high", "low", "close", "adj_close", "volume"])
+    for c in ["open", "high", "low", "close", "adj_close", "volume"]: out[c] = pd.to_numeric(out[c], errors="coerce").astype("float64")
+    return out
 
 def collect(run, mode, args):
     tick = universe(run)
     if not tick: raise RuntimeError("Univers vide : lancer d'abord sec_tickers")
+    day = today(); fails = run.state.setdefault("fails", {})
+    skip = {t for t in tick if is_presumed_unknown(fails.get(t), day)}
     if mode == "incremental":
-        todo, period = tick, "7d"
+        todo, period = [t for t in tick if t not in skip], "7d"
     else:
         done = set(run.state.get("backfilled", []))
-        todo = [t for t in tick if t not in done][: (args.limit or 1500)]; period = "max"
-        if not todo: run.notes.append("backfill terminé"); return
-    frames, missing = [], []
+        todo = [t for t in tick if t not in done and t not in skip][: (args.limit or 1500)]; period = "max"
+        if not todo: run.notes.append("backfill terminé"); run.metrics["coverage_pct"] = 100.0; return
+    frames, got, missing, throttled = [], set(), [], set()
 
     def fetch(batch, pause):
-        got = set()
+        ok = set()
         try:
             df = download(batch, period)
             if not df.empty:
-                frames.append(df); got = set(df["ticker"].unique())
+                frames.append(df); ok = set(df["ticker"].unique())
         except Exception as e:
             log.warning("lot en échec : %s", e)
-        time.sleep(pause)
-        return [t for t in batch if t not in got]
+        if not ok and len(batch) >= 10:
+            throttled.update(batch)                 # lot entièrement vide : limitation de débit, pas un défaut des titres
+        got.update(ok); time.sleep(pause)
+        return [t for t in batch if t not in ok]
 
     for i in range(0, len(todo), 100):
         missing += fetch(todo[i:i + 100], 3)
         if mode == "backfill" and frames and sum(len(f) for f in frames) > 2_000_000:
-            write_by_year(run, "prices_daily", run.stamp(pd.concat(frames), SRC, today()), "date", name=f"{run.id}-{i}"); frames = []
+            write_by_year(run, "prices_daily", run.stamp(pd.concat(frames), SRC, day), "date", name=f"{run.id}-{i}", schema=SCHEMA); frames.clear()
     # Seconde passe : Yahoo limite le débit (429) sans lever d'erreur — on redemande les absents, plus lentement.
     if missing:
         log.info("%s tickers sans données, seconde passe", len(missing)); time.sleep(60)
         retry, missing = missing, []
         for i in range(0, len(retry), 25):
             missing += fetch(retry[i:i + 25], 5)
-    failed = len(missing)
-    run.state["missing_sample"] = missing[:200]
+    throttled -= got
     if frames:
-        write_by_year(run, "prices_daily", run.stamp(pd.concat(frames), SRC, today()), "date")
-    if mode == "backfill":
-        # un ticker sans données est retenté une fois au passage suivant, puis classé (radié / inconnu de Yahoo)
-        prev = set(run.state.get("backfill_missing", []))
-        ok = set(todo) - set(missing)
-        run.state["backfilled"] = sorted(set(run.state.get("backfilled", [])) | ok | (set(missing) & prev))
-        run.state["backfill_missing"] = sorted(set(missing) - prev)
+        write_by_year(run, "prices_daily", run.stamp(pd.concat(frames), SRC, day), "date", schema=SCHEMA)
+    stats = update_failures(fails, got, missing, throttled, day)
+    if mode == "backfill":                          # seul un ticker revenu AVEC des données est marqué traité
+        run.state["backfilled"] = sorted(set(run.state.get("backfilled", [])) | got)
     run.state["universe"] = len(tick)
-    run.state["coverage_pct"] = round(100 * (len(todo) - failed) / len(todo), 1)
-    run.notes.append(f"{len(todo)} tickers demandés, {len(todo) - failed} avec cours, {failed} sans données (radiés, renommés ou limités), univers {len(tick)}")
+    cov = round(100 * len(got) / len(todo), 1) if todo else 100.0
+    run.metrics.update({"coverage_pct": cov, "demandes": len(todo), "avec_cours": len(got), "sans_donnees": len(missing),
+                        "dont_limitation_debit": stats["temporaires"], "inconnus_presumes_exclus": len(skip),
+                        "inconnus_presumes_total": stats["inconnus_presumes"]})
+    run.notes.append(f"{len(todo)} demandés · {len(got)} avec cours ({cov} %) · {len(missing)} sans données dont {stats['temporaires']} limitation de débit · "
+                     f"{len(skip)} inconnus présumés non redemandés cette fois (retest hebdo) · univers {len(tick)}")
 
 if __name__ == "__main__":
     main("prices_yahoo", collect)

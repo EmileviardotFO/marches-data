@@ -1,7 +1,8 @@
 """SEC — données financières XBRL de toutes les sociétés (fichier groupé companyfacts.zip, mis à jour chaque nuit par la SEC).
 On extrait une liste de postes clés (US GAAP + IFRS pour les émetteurs étrangers).
 backfill : tout l'historique · incrémental : seulement les faits déposés après le dernier passage (champ 'filed')."""
-import json, os, tempfile, zipfile
+import json, os, tempfile, zipfile, datetime as dt
+from decimal import Decimal, InvalidOperation
 import pandas as pd
 from mdata.run import main, write_by_year
 from mdata.util import http_get, today, log
@@ -21,9 +22,28 @@ CONCEPTS = {
  "dei": ["EntityCommonStockSharesOutstanding", "EntityPublicFloat"],
 }
 CHUNK = 1_500_000
+RECOUVREMENT_JOURS = 14     # on relit les 14 derniers jours de dépôts : rattrape les dépôts publiés en retard ; doublons écartés à la lecture
+KEY = ["cik", "taxonomy", "concept", "unit", "start", "end", "fy", "fp", "form", "accn", "frame"]   # clé de dédoublonnage
+
+def schema():
+    import pyarrow as pa
+    txt = ["cik", "entity", "taxonomy", "concept", "unit", "start", "end", "fp", "form", "filed", "accn", "frame"]
+    return pa.schema([(c, pa.string()) for c in txt] + [("value", pa.decimal128(38, 10)), ("fy", pa.int32())] +
+                     [(c, pa.string()) for c in ["source", "source_url", "published_at", "collected_at", "run_id"]])
+
+Q = Decimal("1e-10")
+def exact(v):
+    """Valeur XBRL exacte : Decimal (jamais de passage par un flottant, qui arrondit au-delà de 2^53)."""
+    if v is None or isinstance(v, bool): return None
+    try: return Decimal(str(v)).quantize(Q)
+    except (InvalidOperation, ValueError): return None
+
+def dedup(df):
+    return df.drop_duplicates(subset=KEY, keep="last")
 
 def collect(run, mode, args):
-    since = "" if mode == "backfill" else run.state.get("last_filed", "")
+    last = run.state.get("last_filed", "")
+    since = "" if mode == "backfill" or not last else (dt.date.fromisoformat(last) - dt.timedelta(days=RECOUVREMENT_JOURS)).isoformat()
     tmp = tempfile.NamedTemporaryFile(suffix=".zip", delete=False).name
     with http_get(URL, stream=True, timeout=600) as r, open(tmp, "wb") as f:
         for b in r.iter_content(1 << 20): f.write(b)
@@ -32,8 +52,10 @@ def collect(run, mode, args):
     def flush():
         nonlocal rows, part
         if rows:
-            df = run.stamp(pd.DataFrame(rows), URL, published_at=today())
-            write_by_year(run, "sec_facts", df, "end", name=f"{run.id}-{part}"); part += 1; rows = []
+            df = dedup(pd.DataFrame(rows))
+            df["fy"] = pd.to_numeric(df["fy"], errors="coerce").astype("Int32")
+            df = run.stamp(df, URL, published_at=today())
+            write_by_year(run, "sec_facts_exact", df, "end", name=f"{run.id}-{part}", schema=schema()); part += 1; rows = []
     with zipfile.ZipFile(tmp) as z:
         for i, name in enumerate(z.namelist()):
             try: d = json.loads(z.read(name))
@@ -47,14 +69,15 @@ def collect(run, mode, args):
                             fl = v.get("filed", "")
                             if fl <= since: continue
                             rows.append({"cik": cik, "entity": ent, "taxonomy": tax, "concept": c, "unit": unit,
-                                         "value": v.get("val"), "start": v.get("start"), "end": v.get("end"),
+                                         "value": exact(v.get("val")), "start": v.get("start"), "end": v.get("end"),
                                          "fy": v.get("fy"), "fp": v.get("fp"), "form": v.get("form"), "filed": fl,
                                          "accn": v.get("accn"), "frame": v.get("frame")})
                             if fl > maxf: maxf = fl
             if len(rows) >= CHUNK: flush()
             if i % 2000 == 0: log.info("%s sociétés lues", i)
     flush(); os.remove(tmp)
-    run.state["last_filed"] = maxf; run.notes.append(f"faits déposés jusqu'au {maxf}")
+    run.state["last_filed"] = maxf; run.obs_max = maxf                  # fraîcheur = date du dernier dépôt, pas la fin de période
+    run.notes.append(f"faits déposés jusqu'au {maxf} (relecture depuis {since or 'l’origine'})")
 
 if __name__ == "__main__":
     main("sec_facts", collect)

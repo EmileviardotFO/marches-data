@@ -14,6 +14,12 @@ def last_runs(st, src):
         if b: runs += [json.loads(l) for l in b.decode().splitlines() if l.strip()]
     return sorted(runs, key=lambda r: r["started_at"])
 
+def jours_ouvres_depuis(d):
+    """Jours ouvrés écoulés depuis la date d'observation d (AAAA-MM-JJ)."""
+    import numpy as np
+    try: return int(np.busday_count(d[:10], today()))
+    except Exception: return None
+
 def q(con, sql):
     try: return con.execute(sql).fetchall()
     except Exception as e: log.warning("requête impossible : %s", e); return None
@@ -24,11 +30,18 @@ def build():
     for src, cfg in SOURCES.items():
         runs = last_runs(st, src)
         ok = [r for r in runs if r["status"] == "ok"]; last = runs[-1] if runs else None
+        obs = next((r.get("obs_max_date") for r in reversed(runs) if r.get("obs_max_date")), None)
+        lag = jours_ouvres_depuis(obs) if obs else None
         files_month += sum(r.get("files", 0) for r in runs if r["started_at"][:7] == today()[:7])
         age = (now_utc() - dt.datetime.fromisoformat(ok[-1]["started_at"])).total_seconds() / 3600 if ok else None
-        status = "jamais exécuté" if not runs else ("erreur" if last["status"] != "ok" else ("périmé" if age and age > cfg["cadence_hours"] else "ok"))
+        status = ("jamais exécuté" if not runs else "erreur" if last["status"] == "error" else "partiel" if last["status"] == "partiel"
+                  else "périmé" if age and age > cfg["cadence_hours"] else "ok")
+        if status == "ok" and lag is not None and "fraicheur_jours_ouvres" in cfg and lag > cfg["fraicheur_jours_ouvres"]:
+            status = f"observations anciennes ({lag} j ouvrés)"           # le collecteur tourne mais la source ne livre plus de données récentes
         rep["sources"][src] = {"statut": status, "dernière réussite": ok[-1]["started_at"] if ok else None, "âge (h)": round(age, 1) if age else None,
-                               "lignes (dernier)": ok[-1]["rows"] if ok else 0, "erreur": last.get("error") if last and last["status"] != "ok" else None,
+                               "lignes (dernier)": ok[-1]["rows"] if ok else 0,
+                               "Mo vérifiés (dernier)": round((last or {}).get("bytes_verified", 0) / 1e6, 1), "dernière observation": obs,
+                               "mesures": (last or {}).get("metrics", {}), "erreur": last.get("error") if last and last["status"] in ("error", "partiel") else None,
                                "notes": (ok[-1].get("notes") if ok else [])}
         if status != "ok": rep["alerts"].append(f"{src} : {status}")
     con, root = connect(); y = int(today()[:4])
@@ -54,9 +67,9 @@ def build():
 
 def to_md(rep):
     L = [f"# Santé des données — {rep['date']}", ""]
-    L += ["**Alertes** : " + ("aucune" if not rep["alerts"] else "; ".join(rep["alerts"])), "", "## Sources", "| Source | Statut | Dernière réussite | Âge (h) | Lignes | Détail |", "|---|---|---|---|---|---|"]
+    L += ["**Alertes** : " + ("aucune" if not rep["alerts"] else "; ".join(rep["alerts"])), "", "## Sources", "| Source | Statut | Dernière réussite | Dernière observation | Lignes | Mo vérifiés | Détail |", "|---|---|---|---|---|---|---|"]
     for s, v in rep["sources"].items():
-        L.append(f"| {s} | {v['statut']} | {(v['dernière réussite'] or '—')[:16]} | {v['âge (h)'] or '—'} | {v['lignes (dernier)']} | {v['erreur'] or '; '.join(v['notes'] or [])} |")
+        L.append(f"| {s} | {v['statut']} | {(v['dernière réussite'] or '—')[:16]} | {v['dernière observation'] or '—'} | {v['lignes (dernier)']} | {v['Mo vérifiés (dernier)']} | {v['erreur'] or '; '.join(v['notes'] or [])} |")
     for sec, title in [("coverage", "Couverture"), ("quality", "Qualité"), ("costs", "Coûts")]:
         L += ["", f"## {title}"] + [f"- {k} : **{v}**" for k, v in rep[sec].items()]
     return "\n".join(L) + "\n"

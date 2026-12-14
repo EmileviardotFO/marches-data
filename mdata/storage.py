@@ -44,6 +44,14 @@ class Store:
     def exists(self, key):
         return self.get_bytes(key) is not None if not self.s3 else self._head(key)
 
+    def size(self, key):
+        """Taille réellement présente dans le stockage (0 si absent) — sert à valider chaque écriture."""
+        if self.s3:
+            try: return int(self.s3.head_object(Bucket=BUCKET, Key=key)["ContentLength"])
+            except Exception: return 0
+        p = self.local / key
+        return p.stat().st_size if p.exists() else 0
+
     def _head(self, key):
         try: self.s3.head_object(Bucket=BUCKET, Key=key); return True
         except Exception: return False
@@ -78,11 +86,18 @@ class Store:
         self.put_bytes(key, old + (json.dumps(obj, ensure_ascii=False, default=str) + "\n").encode(), "application/x-ndjson")
 
     # --- Parquet (écriture atomique : on écrit un nouvel objet, jamais un objet existant valide n'est écrasé par un fichier vide)
-    def put_parquet(self, key, df: pd.DataFrame):
+    def put_parquet(self, key, df: pd.DataFrame, schema=None):
+        """schema : pyarrow.Schema explicite (préféré). Sans schéma, conversion générique de secours, signalée dans le journal."""
         if df is None or df.empty:
             return 0
-        df = _clean_types(df)
-        buf = io.BytesIO(); df.to_parquet(buf, index=False, compression="zstd")
+        import pyarrow as pa, pyarrow.parquet as pq
+        if schema is not None:
+            cols = [f.name for f in schema]
+            tbl = pa.Table.from_pandas(df[cols], schema=schema, preserve_index=False)
+        else:
+            df = _clean_types(df, key)
+            tbl = pa.Table.from_pandas(df, preserve_index=False)
+        buf = io.BytesIO(); pq.write_table(tbl, buf, compression="zstd")
         self.put_bytes(key, buf.getvalue(), "application/vnd.apache.parquet")
         return len(df)
 
@@ -91,7 +106,7 @@ class Store:
         return pd.read_parquet(io.BytesIO(b)) if b else None
 
 
-def _clean_types(df: pd.DataFrame) -> pd.DataFrame:
+def _clean_types(df: pd.DataFrame, key="") -> pd.DataFrame:
     """Colonnes « object » qui ne contiennent que des nombres (entiers géants mêlés à des décimaux,
     fréquent chez CoinGecko et dans les XBRL de la SEC) → float64. Le reste devient du texte,
     pour qu'Arrow n'échoue jamais sur un type mixte."""
@@ -103,6 +118,7 @@ def _clean_types(df: pd.DataFrame) -> pd.DataFrame:
         if s.empty:
             continue
         if s.map(lambda v: isinstance(v, (int, float)) and not isinstance(v, bool)).all():
+            import logging; logging.getLogger("mdata").warning("conversion générique float64 de %s dans %s : schéma typé à prévoir", c, key)
             df[c] = pd.to_numeric(df[c], errors="coerce").astype("float64")
         elif not s.map(lambda v: isinstance(v, str)).all():
             df[c] = df[c].map(lambda v: None if v is None or (isinstance(v, float) and v != v) else str(v))

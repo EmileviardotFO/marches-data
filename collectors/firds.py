@@ -73,7 +73,7 @@ def collect(run, mode, args):
         os.remove(tmp)
     venues = pd.DataFrame({"isin": list(seen), "venues": list(seen.values())}); venues["publication"] = pub
     run.write("firds_venues", venues, name=pub)
-    run.state["last_publication"] = pub; run.state["instruments"] = len(seen)
+    run.state["last_publication"] = pub; run.state["instruments"] = len(seen); run.obs_max = str(pub)[:10]
     run.notes.append(f"{len(seen)} instruments (publication du {pub})")
 
 if __name__ == "__main__":

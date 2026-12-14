@@ -12,12 +12,13 @@ def now_utc():
 def today():
     return now_utc().date().isoformat()
 
-def http_get(url, *, params=None, headers=None, tries=5, timeout=60, stream=False, backoff=5):
+def http_get(url, *, params=None, headers=None, tries=5, timeout=60, stream=False, backoff=5, on_attempt=None):
     """GET avec relances progressives (429 / 5xx / réseau)."""
     h = {"User-Agent": UA}
     if headers: h.update(headers)
     last = None
     for i in range(tries):
+        if on_attempt: on_attempt()                                        # chaque tentative compte (quotas facturés à l'appel)
         try:
             r = requests.get(url, params=params, headers=h, timeout=timeout, stream=stream)
             if r.status_code == 200:

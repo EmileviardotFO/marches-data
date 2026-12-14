@@ -73,3 +73,27 @@ L'IA locale interroge ces vues et écrit ses synthèses dans le coffre Obsidian 
 3. ETF : émetteurs (frais, PEA, compositions), regroupement par indice suivi.
 4. Macro (FRED, Eurostat), obligations (cours), événements (RSS, GDELT).
 5. Signaux par horizon, rapport de marché quotidien, IA locale.
+
+## Complétude : une exécution verte n'est pas une collecte complète (14/12/2026)
+- Chaque écriture est **relue** dans R2 (`Store.size`) ; une écriture non confirmée fait échouer l'exécution. Le manifeste garde `bytes_verified`.
+- `config/sources.json → seuils.<mode>` : `min_lignes`, `min_couverture_pct`. Sous le seuil, statut **`partiel`**, code de sortie 3, workflow rouge (courriel GitHub).
+- `obs_max_date` (manifeste) = date de la **dernière observation** (cotation, dépôt SEC, publication ESMA), pas l'heure du passage. Le rapport de santé la compare à `fraicheur_jours_ouvres`.
+- L'état (`state/<source>.json`) est sauvegardé aussi en cas d'échec et en cours de route (`run.checkpoint()`).
+
+## Yahoo : échecs temporaires vs instruments inconnus (`mdata/quality.py`)
+- Lot entièrement vide = limitation de débit → erreur **temporaire**, jamais imputée aux titres.
+- Absent hors limitation : un échec compté par jour. 3 jours distincts → « inconnu présumé » : non redemandé chaque jour mais **retesté chaque semaine** ; jamais classé définitivement. Il sort du registre dès qu'il renvoie des données.
+- Backfill : seul un ticker revenu **avec des données** est marqué traité.
+
+## Types
+- Schémas pyarrow explicites : `prices_daily` (float64), `crypto_*` (float64 + texte), `sec_facts_exact` (`value` en **decimal128(38,10)**, exact, plus d'arrondi au-delà de 2^53).
+- La conversion générique `_clean_types` reste un filet de secours et écrit un avertissement : tout avertissement = schéma à écrire.
+- `sec_facts` (ancien jeu, valeurs en float64) est remplacé par `sec_facts_exact`. Relecture incrémentale avec **recouvrement de 14 jours**, dédoublonnage à l'écriture et à la lecture sur (cik, taxonomy, concept, unit, start, end, fy, fp, form, accn, frame).
+
+## Confidentialité des screeners
+- Les screeners contiennent des cours Yahoo/CoinGecko : **jamais dans ce dépôt public**. Sorties : R2 `reports/screeners/` et coffre privé `cerveau` (`20 Patrimoine/Bourse/Marchés quotidiens/Screeners/`) via le secret `CERVEAU_TOKEN` (jeton GitHub à grain fin, droit Contents en écriture sur `cerveau` seulement).
+- Un garde-fou du workflow `reports` échoue si du contenu de marché apparaît dans `docs/`.
+- Règles : cours ajustés ; ≥ 22 séances (variations courtes) et ≥ 250 (52 semaines) ; liquidité ≥ 5 M€/jour convertie au taux BCE ; baisse de cours ≠ sous-valorisation (section fondamentale à venir).
+
+## Prochaines sources (ordre validé par Emile)
+OpenFIGI (identifiants), GLEIF (LEI des émetteurs), FRED (macro US, CSV sans clé), source de cours alternative pour recouper Yahoo.
