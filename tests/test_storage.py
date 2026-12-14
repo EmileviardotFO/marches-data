@@ -7,4 +7,4 @@ def test_local_roundtrip(tmp_path, monkeypatch):
     run = Run("test"); df = pd.DataFrame({"date": ["2024-12-31", "2025-01-02"], "v": [1, 2]})
     assert write_by_year(run, "ds", run.stamp(df, "u"), "date") == 2
     keys = [k for k, _ in st.list("curated/ds/")]; assert any("year=2024" in k for k in keys) and any("year=2025" in k for k in keys)
-    run.finish("incremental"); assert st.get_bytes(f"manifests/test/") is None or True
+    run.finish("incremental"); assert any(k.startswith("manifests/test/") for k, _ in st.list("manifests/"))

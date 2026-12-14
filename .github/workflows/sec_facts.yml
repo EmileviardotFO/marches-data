@@ -8,5 +8,9 @@ on:
 jobs:
   collect:
     uses: ./.github/workflows/_collect.yml
-    with: {module: sec_facts, mode: ${{ inputs.mode || 'incremental' }}, limit: ${{ inputs.limit || '0' }}, timeout: 300}
+    with:
+      module: sec_facts
+      mode: ${{ inputs.mode || 'incremental' }}
+      limit: ${{ inputs.limit || '0' }}
+      timeout: 300
     secrets: inherit

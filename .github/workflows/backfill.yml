@@ -5,11 +5,19 @@ on:
 jobs:
   prices:
     uses: ./.github/workflows/_collect.yml
-    with: {module: prices_yahoo, mode: backfill, limit: "1500", timeout: 150}
+    with:
+      module: prices_yahoo
+      mode: backfill
+      limit: "1500"
+      timeout: 150
     secrets: inherit
   crypto:
     needs: prices
     if: always()
     uses: ./.github/workflows/_collect.yml
-    with: {module: coingecko, mode: backfill, limit: "60", timeout: 30}
+    with:
+      module: coingecko
+      mode: backfill
+      limit: "60"
+      timeout: 30
     secrets: inherit
