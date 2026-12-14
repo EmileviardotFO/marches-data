@@ -1,0 +1,12 @@
+name: ESMA FIRDS — référentiel UE (hebdo)
+on:
+  schedule: [{cron: "47 5 * * 1"}]
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: incremental}
+      limit: {type: string, default: "0"}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with: {module: firds, mode: ${{ inputs.mode || 'incremental' }}, limit: ${{ inputs.limit || '0' }}, timeout: 330}
+    secrets: inherit

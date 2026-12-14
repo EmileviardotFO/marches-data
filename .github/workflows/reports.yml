@@ -1,0 +1,28 @@
+name: Rapports quotidiens (santé + screeners)
+on:
+  schedule: [{cron: "53 6 * * *"}]
+  workflow_dispatch:
+permissions: {contents: write}
+concurrency: {group: reports, cancel-in-progress: false}
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - run: python -m checks.health
+      - run: python -m screeners.daily || echo "::warning::screeners indisponibles (pas encore de cours ?)"
+      - run: python -m checks.index_page
+      - name: Publier
+        run: |
+          git config user.name "marches-data bot"; git config user.email "actions@users.noreply.github.com"
+          git add docs && (git diff --cached --quiet || git commit -m "rapports: $(date -u +%F)") && git push
+      - name: Échec si alerte
+        run: python -c "import json,glob;r=json.load(open(sorted(glob.glob('docs/rapports/sante/*.json'))[-1]));import sys;print(r['alerts']);sys.exit(1 if any('erreur' in a for a in r['alerts']) else 0)"

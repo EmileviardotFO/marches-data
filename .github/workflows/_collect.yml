@@ -1,0 +1,27 @@
+name: _collect (réutilisable)
+on:
+  workflow_call:
+    inputs:
+      module: {type: string, required: true}
+      mode: {type: string, default: incremental}
+      limit: {type: string, default: "0"}
+      timeout: {type: number, default: 60}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: ${{ inputs.timeout }}
+    concurrency: {group: "write-${{ inputs.module }}", cancel-in-progress: false}
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+      COINGECKO_KEY: ${{ secrets.COINGECKO_KEY }}
+      SEC_USER_AGENT: ${{ secrets.SEC_USER_AGENT }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12", cache: pip}
+      - run: pip install -r requirements.txt
+      - name: Vérifier les secrets
+        run: test -n "$R2_ACCOUNT_ID" || (echo "::error::Secrets R2 manquants (Settings > Secrets > Actions)"; exit 1)
+      - run: python -m collectors.${{ inputs.module }} --mode ${{ inputs.mode }} --limit ${{ inputs.limit }}

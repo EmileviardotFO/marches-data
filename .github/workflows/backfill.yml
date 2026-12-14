@@ -1,0 +1,15 @@
+name: Backfill progressif (cours et crypto)
+on:
+  schedule: [{cron: "19 */3 * * *"}]
+  workflow_dispatch:
+jobs:
+  prices:
+    uses: ./.github/workflows/_collect.yml
+    with: {module: prices_yahoo, mode: backfill, limit: "1500", timeout: 150}
+    secrets: inherit
+  crypto:
+    needs: prices
+    if: always()
+    uses: ./.github/workflows/_collect.yml
+    with: {module: coingecko, mode: backfill, limit: "60", timeout: 30}
+    secrets: inherit

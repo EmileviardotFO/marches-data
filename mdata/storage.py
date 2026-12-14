@@ -1,0 +1,90 @@
+"""Stockage : Cloudflare R2 (S3) si les secrets sont présents, sinon dossier local ./data (tests).
+
+Arborescence :
+  raw/<source>/<AAAA-MM-JJ>/<fichier>           originaux autorisés par la licence
+  curated/<dataset>/year=<AAAA>/<nom>.parquet     données normalisées (+ colonnes de provenance)
+  manifests/<source>/<AAAA-MM>.jsonl              une ligne par exécution
+  state/<source>.json                             curseur incrémental / avancement du backfill
+"""
+import os, io, json, pathlib
+import pandas as pd
+
+BUCKET = os.environ.get("R2_BUCKET", "marches-data")
+
+class Store:
+    def __init__(self):
+        acc = os.environ.get("R2_ACCOUNT_ID")
+        if acc and os.environ.get("R2_ACCESS_KEY_ID"):
+            import boto3
+            self.s3 = boto3.client("s3", endpoint_url=f"https://{acc}.r2.cloudflarestorage.com",
+                                   aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"],
+                                   aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"], region_name="auto")
+            self.local = None
+        else:
+            self.s3 = None
+            self.local = pathlib.Path(os.environ.get("MDATA_LOCAL", "data"))
+
+    # --- octets bruts
+    def put_bytes(self, key, data: bytes, content_type="application/octet-stream"):
+        if self.s3:
+            self.s3.put_object(Bucket=BUCKET, Key=key, Body=data, ContentType=content_type)
+        else:
+            p = self.local / key; p.parent.mkdir(parents=True, exist_ok=True); p.write_bytes(data)
+
+    def get_bytes(self, key):
+        try:
+            if self.s3:
+                return self.s3.get_object(Bucket=BUCKET, Key=key)["Body"].read()
+            p = self.local / key
+            return p.read_bytes() if p.exists() else None
+        except Exception as e:
+            if "NoSuchKey" in str(e) or "404" in str(e): return None
+            raise
+
+    def exists(self, key):
+        return self.get_bytes(key) is not None if not self.s3 else self._head(key)
+
+    def _head(self, key):
+        try: self.s3.head_object(Bucket=BUCKET, Key=key); return True
+        except Exception: return False
+
+    def list(self, prefix):
+        """[(clé, taille)]"""
+        out = []
+        if self.s3:
+            pag = self.s3.get_paginator("list_objects_v2")
+            for page in pag.paginate(Bucket=BUCKET, Prefix=prefix):
+                out += [(o["Key"], o["Size"]) for o in page.get("Contents", [])]
+        else:
+            base = self.local / prefix
+            root = base if base.is_dir() else base.parent
+            if root.exists():
+                for p in root.rglob("*"):
+                    if p.is_file():
+                        k = str(p.relative_to(self.local)).replace(os.sep, "/")
+                        if k.startswith(prefix): out.append((k, p.stat().st_size))
+        return out
+
+    # --- JSON
+    def get_json(self, key, default=None):
+        b = self.get_bytes(key)
+        return json.loads(b) if b else default
+
+    def put_json(self, key, obj):
+        self.put_bytes(key, json.dumps(obj, ensure_ascii=False, indent=1, default=str).encode(), "application/json")
+
+    def append_jsonl(self, key, obj):
+        old = self.get_bytes(key) or b""
+        self.put_bytes(key, old + (json.dumps(obj, ensure_ascii=False, default=str) + "\n").encode(), "application/x-ndjson")
+
+    # --- Parquet (écriture atomique : on écrit un nouvel objet, jamais un objet existant valide n'est écrasé par un fichier vide)
+    def put_parquet(self, key, df: pd.DataFrame):
+        if df is None or df.empty:
+            return 0
+        buf = io.BytesIO(); df.to_parquet(buf, index=False, compression="zstd")
+        self.put_bytes(key, buf.getvalue(), "application/vnd.apache.parquet")
+        return len(df)
+
+    def get_parquet(self, key):
+        b = self.get_bytes(key)
+        return pd.read_parquet(io.BytesIO(b)) if b else None

@@ -1,0 +1,12 @@
+name: SEC — données financières (hebdo)
+on:
+  schedule: [{cron: "23 3 * * 0"}]
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: incremental}
+      limit: {type: string, default: "0"}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with: {module: sec_facts, mode: ${{ inputs.mode || 'incremental' }}, limit: ${{ inputs.limit || '0' }}, timeout: 300}
+    secrets: inherit

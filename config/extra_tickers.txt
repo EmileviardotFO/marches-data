@@ -1,0 +1,33 @@
+# Tickers hors SEC (format Yahoo), un par ligne. Europe, ETF, indices, matières premières.
+# Indices
+^GSPC
+^NDX
+^STOXX50E
+^FCHI
+^GDAXI
+^FTSE
+^N225
+# Matières premières (contrats à terme)
+GC=F
+SI=F
+HG=F
+CL=F
+BZ=F
+NG=F
+# ETF suivis (Invest Outlook)
+VUAA.DE
+SXR8.DE
+PSP5.PA
+SEC0.DE
+XAIX.DE
+# Europe — à compléter automatiquement par les listes Euronext / Xetra (mois 1)
+SU.PA
+LR.PA
+MC.PA
+ASML.AS
+SAP.DE
+SIE.DE
+MOWI.OL
+SALM.OL
+LSG.OL
+BAKKA.OL

@@ -1,0 +1,12 @@
+name: Cours quotidiens
+on:
+  schedule: [{cron: "43 22 * * 1-5"}]
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: incremental}
+      limit: {type: string, default: "0"}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with: {module: prices_yahoo, mode: ${{ inputs.mode || 'incremental' }}, limit: ${{ inputs.limit || '0' }}, timeout: 120}
+    secrets: inherit

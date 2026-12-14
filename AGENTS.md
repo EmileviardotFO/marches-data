@@ -1,0 +1,75 @@
+# AGENTS.md — marches-data (socle de données d'Invest Outlook)
+
+À lire en entier par toute IA (Claude, ChatGPT, modèle local) avant de modifier ce dépôt. Ce fichier fait foi.
+
+## 1. But
+Accumuler en continu, sans token et pour 0 à 10 € par mois, un historique fiable de tous les actifs financiers accessibles
+(actions, ETF, obligations, crypto, devises, matières premières, indices) pour qu'une IA puisse chaque jour repérer
+ce qui bouge et les opportunités. Propriétaire : Emile Viardot. **Aucun abonnement payant sans son accord.**
+
+## 2. Architecture
+```
+sources publiques ─► collectors/ (GitHub Actions, planifiés) ─► Cloudflare R2 (privé, Parquet) ─► DuckDB
+                                                                                   │
+                     checks/ + screeners/ (chaque matin) ◄─────────────────────────┘
+                                   │
+                                   ▼
+                docs/rapports/ (GitHub Pages : lisible sur iPhone, Mac éteint)
+                + copie dans le coffre Obsidian « Cerveau » par la synchro du Mac
+```
+- **Ce dépôt est PUBLIC** (exécutions GitHub Actions gratuites) : il contient le code et les rapports, **jamais de données**.
+- **Les données vivent dans R2** (bucket `marches-data`, privé). Secrets dans GitHub › Settings › Secrets › Actions :
+  `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `COINGECKO_KEY`, `SEC_USER_AGENT`.
+- Sans secrets R2, le code écrit dans `./data` (tests locaux).
+
+## 3. Arborescence R2
+| Préfixe | Contenu |
+|---|---|
+| `raw/<source>/<AAAA-MM-JJ>/` | fichiers originaux, seulement si la licence le permet (`keep_raw` dans `config/sources.json`) |
+| `curated/<dataset>/year=<AAAA>/<nom>.parquet` | données normalisées ; **année = année de la donnée** (pas de la collecte) |
+| `manifests/<source>/<AAAA-MM>.jsonl` | une ligne par exécution : statut, lignes, durée, fichiers, erreur |
+| `state/<source>.json` | curseur incrémental et avancement du backfill |
+
+Chaque ligne porte sa **provenance** : `source`, `source_url`, `published_at`, `collected_at`, `run_id`.
+**Doublons** : on n'écrase jamais un fichier existant ; on ajoute. Le dédoublonnage se fait à la lecture
+(dernière `collected_at` par clé, voir `sql/mac_setup.sql`). Une relance ne casse donc rien.
+
+## 4. Collecteurs (`python -m collectors.<nom> --mode backfill|incremental [--limit N]`)
+| Collecteur | Dataset(s) | Incrémental | Backfill | Planning (UTC) |
+|---|---|---|---|---|
+| `ecb_fx` | `fx_ecb` | depuis la dernière date − 7 j | depuis 1999 | lun-ven 16:37 |
+| `sec_tickers` | `sec_tickers` | instantané du jour | idem (la SEC ne publie que l'état courant) | tous les jours 06:13 |
+| `sec_facts` | `sec_facts` | faits déposés après le dernier passage | tout l'historique XBRL | dimanche 03:23 |
+| `coingecko` | `crypto_universe`, `crypto_markets`, `crypto_history` | liste + marché de toutes les monnaies | 365 j des 1 000 premières, par tranches | tous les jours 00:17 ; backfill toutes les 3 h |
+| `firds` | `firds_instruments`, `firds_venues` | dernier fichier complet hebdomadaire (actions, fonds/ETF, dette) | idem (instantanés) | lundi 05:47 |
+| `prices_yahoo` | `prices_daily` | 7 derniers jours de tout l'univers | historique complet, 1 500 tickers par passage | lun-ven 22:43 ; backfill toutes les 3 h |
+
+Tout nouveau collecteur DOIT : utiliser `mdata.run.main`, offrir les deux modes, horodater (`run.stamp`), écrire par année
+de donnée (`write_by_year`), mettre à jour `state`, respecter quotas et licences, avoir un workflow et une ligne dans `config/sources.json`.
+
+## 5. Contrôles et rapports (`reports.yml`, chaque jour 06:53 UTC)
+- `checks/health.py` : **fraîcheur** (âge de la dernière réussite contre la cadence attendue), **couverture** (titres avec un cours
+  de moins de 7 jours / univers ; instruments FIRDS ; avancement des backfills), **qualité** (cours nuls, variations > 50 %),
+  **coûts** (stockage R2 contre 10 Go gratuits, écritures, appels CoinGecko contre 10 000/mois). Sortie : `docs/rapports/sante/`.
+- `screeners/daily.py` : hausses/baisses, plus hauts/bas 52 semaines, volumes anormaux, fortes décotes, crypto. Sortie : `docs/rapports/screeners/`.
+- Une alerte « erreur » fait échouer le workflow → GitHub envoie un e-mail à Emile.
+
+## 6. Licences (règle absolue)
+- Republiables : BCE, SEC, ESMA (avec mention). Conservées en brut quand c'est utile.
+- **Cours Yahoo et données CoinGecko : usage personnel, jamais publiés dans ce dépôt** (seulement des classements agrégés dans les rapports).
+- Avant toute nouvelle source : pays, classe d'actifs, couverture réelle, historique, quota, coût, droits d'archivage et de redistribution.
+
+## 7. Coûts (plafonds)
+GitHub Actions : 0 $ (dépôt public). R2 : rester sous 10 Go et 1 M d'écritures/mois (alerte à 80 %). CoinGecko : arrêt volontaire à 8 500 appels/mois.
+Tout service payant : proposer à Emile, ne jamais souscrire.
+
+## 8. Sur le Mac (lecture et IA locale)
+`brew install duckdb`, exporter les trois variables R2, puis `duckdb -init sql/mac_setup.sql` : vues `prices`, `fx`, `crypto`, `sec_facts`, `firds`.
+L'IA locale interroge ces vues et écrit ses synthèses dans le coffre Obsidian (`80 Journal`).
+
+## 9. Feuille de route
+1. ✅ Socle : 6 collecteurs, contrôles, screeners, rapports Pages.
+2. Listes officielles des bourses (Euronext, Xetra, Nasdaq Trader) pour élargir l'univers des cours ; OpenFIGI (ISIN ↔ ticker) ; GLEIF.
+3. ETF : émetteurs (frais, PEA, compositions), regroupement par indice suivi.
+4. Macro (FRED, Eurostat), obligations (cours), événements (RSS, GDELT).
+5. Signaux par horizon, rapport de marché quotidien, IA locale.

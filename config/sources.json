@@ -1,0 +1,8 @@
+{
+  "ecb_fx":      {"cadence_hours": 30,  "licence": "BCE — réutilisation libre avec mention de la source", "keep_raw": true},
+  "sec_tickers": {"cadence_hours": 30,  "licence": "SEC — domaine public (US)", "keep_raw": true},
+  "sec_facts":   {"cadence_hours": 200, "licence": "SEC — domaine public (US)", "keep_raw": false, "note": "brut trop volumineux (zip >1 Go) : on garde l'extraction"},
+  "coingecko":   {"cadence_hours": 30,  "licence": "CoinGecko Demo — usage personnel, attribution requise, pas de redistribution", "keep_raw": false},
+  "firds":       {"cadence_hours": 200, "licence": "ESMA — réutilisation autorisée avec mention", "keep_raw": false, "note": "fichiers XML très volumineux : on garde l'extraction et les liens sources"},
+  "prices_yahoo":{"cadence_hours": 30,  "licence": "Yahoo Finance — usage personnel, pas de redistribution : stockage privé R2 uniquement", "keep_raw": false}
+}

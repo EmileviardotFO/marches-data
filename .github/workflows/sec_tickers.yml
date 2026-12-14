@@ -1,0 +1,12 @@
+name: SEC — liste des sociétés
+on:
+  schedule: [{cron: "13 6 * * *"}]
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: incremental}
+      limit: {type: string, default: "0"}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with: {module: sec_tickers, mode: ${{ inputs.mode || 'incremental' }}, limit: ${{ inputs.limit || '0' }}, timeout: 15}
+    secrets: inherit
