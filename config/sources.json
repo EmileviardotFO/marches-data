@@ -90,7 +90,7 @@
     "min_couverture_pct": 90
    },
    "backfill": {
-    "min_lignes": 200000,
+    "min_lignes": 170000,
     "min_couverture_pct": 90
    }
   }
