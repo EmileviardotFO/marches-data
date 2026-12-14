@@ -4,7 +4,7 @@
   "ecb_fx": {
    "statut": "ok",
    "dernière réussite": "2026-12-14T21:22:18.895445+00:00",
-   "âge (h)": 1.1,
+   "âge (h)": 1.2,
    "lignes (dernier)": 264469,
    "Mo vérifiés (dernier)": 0.0,
    "dernière observation": null,
@@ -30,7 +30,7 @@
   "sec_facts": {
    "statut": "ok",
    "dernière réussite": "2026-12-14T21:50:42.466495+00:00",
-   "âge (h)": 0.6,
+   "âge (h)": 0.7,
    "lignes (dernier)": 17806927,
    "Mo vérifiés (dernier)": 156.1,
    "dernière observation": "2026-12-11",
@@ -81,12 +81,16 @@
   }
  },
  "coverage": {
-  "actions/ETF avec un cours < 7 jours": "? / 10376",
+  "actions/ETF avec un cours < 7 jours": "9351 / 10376",
   "instruments UE référencés (FIRDS)": 865702,
   "sociétés US référencées (SEC)": 10348,
   "crypto : backfill 365 j": "0 / 1000"
  },
- "quality": {},
+ "quality": {
+  "lignes de cours (10 j)": 60697,
+  "cours nuls ou négatifs": 0,
+  "variations > 50 % en un jour (à vérifier)": 208
+ },
  "costs": {
   "R2 stockage": "0.42 Go / 10 Go gratuits",
   "R2 écritures du mois (≈)": "1132 / 1 000 000",
