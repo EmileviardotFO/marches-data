@@ -1,0 +1,35 @@
+name: Suivi des analyses Invest Outlook → coffre Cerveau
+# Recopie tel quel data/suivi/ du dépôt public Invest (planning des passes, avancement, brief des contrôles)
+# dans le coffre privé cerveau, Mac éteint compris. Toutes les heures : au plus une heure après chaque passe de nuit,
+# double contrôle ou revue. Aucun commit s'il n'y a rien de nouveau. Rien n'est écrit dans ce dépôt public.
+on:
+  schedule: [{cron: "29 * * * *"}]
+  workflow_dispatch:
+permissions: {contents: read}
+concurrency: {group: suivi-cerveau, cancel-in-progress: false}
+jobs:
+  copie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CERVEAU_TOKEN: ${{ secrets.CERVEAU_TOKEN }}
+    steps:
+      - name: Jeton présent
+        run: |
+          if [ -z "$CERVEAU_TOKEN" ]; then echo "::error::secret CERVEAU_TOKEN absent"; exit 1; fi
+      - name: Lire le suivi publié par Invest
+        run: |
+          git clone -q --depth 1 --filter=blob:none --sparse https://github.com/EmileviardotFO/Invest.git /tmp/invest
+          git -C /tmp/invest sparse-checkout set data/suivi
+          ls /tmp/invest/data/suivi
+      - name: Recopier dans le coffre Cerveau
+        run: |
+          shopt -s nullglob
+          git clone -q --depth 1 "https://x-access-token:${CERVEAU_TOKEN}@github.com/EmileviardotFO/cerveau.git" /tmp/cerveau
+          D="/tmp/cerveau/20 Patrimoine/Bourse/Invest Outlook/Suivi"; mkdir -p "$D"
+          cp /tmp/invest/data/suivi/*.md /tmp/invest/data/suivi/suivi.json "$D/"
+          cd /tmp/cerveau && git config user.name "marches-data bot" && git config user.email "actions@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "rien de nouveau"; exit 0; fi
+          git commit -qm "invest-outlook: suivi des analyses $(date -u '+%F %H:%M')"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && echo "poussé" && break; sleep 10; done

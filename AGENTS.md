@@ -112,10 +112,16 @@ Diagnostic : workflow « Diagnostic » (`checks/inspect.py`) — comptages et do
 ## Calendrier quotidien (UTC = heure des Féroé en hiver)
 00:17 CoinGecko · toutes les 2 h OpenFIGI (tant qu'il reste des ISIN) · toutes les 3 h backfill cours + crypto (s'arrête seul quand fini) ·
 lun. 05:47 FIRDS · dim. 03:23 SEC Facts · dim. 04:41 GLEIF · 06:13 SEC tickers · 06:53 rapports (santé publique, screeners → cerveau) ·
-lun-ven 16:37 BCE · lun-ven 21:27 FRED · lun-ven 22:43 cours Yahoo.
+lun-ven 16:37 BCE · lun-ven 21:27 FRED · lun-ven 22:43 cours Yahoo · toutes les heures à :29 suivi des analyses Invest → cerveau.
 
 ## Recoupement des cours : `prices_check` (Tiingo + Twelve Data)
 Actions US seulement (les offres gratuites ne couvrent pas l'Europe). Tiingo : panel fixe de 450 grandes valeurs, 45 par jour en rotation (plafond ≈ 500 titres/mois).
 Twelve Data : ≈ 250 titres tirés au hasard chaque jour (8 crédits/min, 800/j). Mardi-samedi 06:17 UTC (les clôtures de la veille sont disponibles après minuit, heure de New York).
 Vote à trois : si Tiingo et Twelve Data s'accordent entre eux et contredisent Yahoo de plus de 2 %, l'erreur est imputée à Yahoo (`erreurs_yahoo_confirmees`).
 Secrets : `TIINGO_KEY`, `TWELVEDATA_KEY` (une source sans clé est sautée).
+
+## Suivi des analyses Invest Outlook → Cerveau (15/12/2026)
+`suivi_cerveau.yml`, toutes les heures à :29 UTC : recopie tel quel `data/suivi/` du dépôt public Invest (planning des passes de nuit,
+avancement, brief du double contrôle, `suivi.json`, générés par `scripts/suivi.py` de ce dépôt-là) dans
+`20 Patrimoine/Bourse/Invest Outlook/Suivi/` du coffre privé `cerveau`, via `CERVEAU_TOKEN`. Ne lit aucune donnée R2, n'écrit rien ici ;
+pas de commit s'il n'y a rien de nouveau. Les notes se corrigent dans le script d'Invest, jamais dans le coffre.
