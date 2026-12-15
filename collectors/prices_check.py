@@ -1,7 +1,7 @@
 """Recoupement des cours Yahoo par DEUX sources indépendantes à clé gratuite (actions US uniquement : leurs plans gratuits ne couvrent pas l'Europe).
   - Tiingo (TIINGO_KEY)          : 50 requêtes/h, 1 000/j, ≈ 500 titres différents/mois → panel FIXE de 450 grandes valeurs US,
                                    45 titres par jour en rotation (chaque titre revu tous les 10 jours ouvrés environ) ;
-  - Twelve Data (TWELVEDATA_KEY) : 8 crédits/min, 800/j → ≈ 250 titres par jour tirés au hasard dans tout l'univers US.
+  - Twelve Data (TWELVEDATA_KEY) : 8 crédits/min, 800/j → les 45 titres Tiingo du jour (pour le vote à trois) + ≈ 200 titres tirés au hasard.
 Les 30 derniers jours de chaque titre sont comparés aux clôtures Yahoo (brutes ou ajustées, la plus proche).
 Vote : si les deux sources secondaires s'accordent entre elles et contredisent Yahoo de plus de 2 %, l'erreur est attribuée à Yahoo.
 Une source sans clé est simplement sautée (pas d'erreur). Licences : usage interne → stockage privé R2, aucune donnée dans les journaux."""
@@ -43,7 +43,10 @@ def tiingo(key, tickers, start, errs):
             r = http_get(f"https://api.tiingo.com/tiingo/daily/{t.lower()}/prices",       # Tiingo écrit brk-b, comme Yahoo
                          params={"startDate": start, "token": key}, timeout=30, tries=2)
         except Exception as e:
-            errs[f"tiingo:{t}"] = str(e)[-60:]; time.sleep(1); continue           # un titre introuvable ne bloque pas le passage
+            errs[f"tiingo:{t}"] = str(e)[-60:]
+            if "429" in str(e):                                               # plafond horaire atteint : on arrête Tiingo pour ce passage
+                errs["tiingo:arret"] = "plafond horaire atteint"; break
+            time.sleep(1); continue                                           # un titre introuvable ne bloque pas le passage
         for d in r.json():
             out.append({"date": d["date"][:10], "ticker": t, "open": d.get("open"), "high": d.get("high"), "low": d.get("low"),
                         "close": d.get("close"), "adj_close": d.get("adjClose"), "volume": d.get("volume")})
@@ -79,13 +82,15 @@ def collect(run, mode, args):
         raise RuntimeError("aucune clé (TIINGO_KEY, TWELVEDATA_KEY) : rien à recouper")
     start = (pd.Timestamp.today() - pd.Timedelta(days=30)).date().isoformat()
     rows, asked, errs = [], {}, {}
+    tiingo_today = []
     if tk:
         p = panel(run); k = run.state.get("tiingo_cursor", 0)
         todo = [p[(k + i) % len(p)] for i in range(min(45, len(p)))]; run.state["tiingo_cursor"] = (k + len(todo)) % max(len(p), 1)
-        rows += [dict(r, provider="tiingo") for r in tiingo(tk, todo, start, errs)]; asked["tiingo"] = len(todo)
+        rows += [dict(r, provider="tiingo") for r in tiingo(tk, todo, start, errs)]; asked["tiingo"] = len(todo); tiingo_today = todo
     if td:
         rnd = random.Random(today()); u = us_universe(run)
-        todo = rnd.sample(u, min(args.limit or 250, len(u)))
+        # les titres Tiingo du jour d'abord (vote à trois possible), puis un tirage dans tout l'univers US
+        todo = list(dict.fromkeys(tiingo_today + rnd.sample(u, min(args.limit or 200, len(u)))))
         rows += [dict(r, provider="twelvedata") for r in twelvedata(td, todo, 25 * 60, errs)]; asked["twelvedata"] = len(todo)
     df = pd.DataFrame(rows)
     if df.empty: raise RuntimeError("aucune donnée renvoyée par les sources de recoupement")
