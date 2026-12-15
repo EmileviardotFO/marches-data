@@ -36,25 +36,33 @@ def panel(run, n=450):
     p = [t for t, _ in rows if t in us][:n]; run.state["tiingo_panel"] = p
     return p
 
-def tiingo(key, tickers, start):
+def tiingo(key, tickers, start, errs):
     out = []
     for t in tickers:
-        r = http_get(f"https://api.tiingo.com/tiingo/daily/{t.replace('-', '.').lower()}/prices",
-                     params={"startDate": start, "token": key}, timeout=30, tries=2)
+        try:
+            r = http_get(f"https://api.tiingo.com/tiingo/daily/{t.lower()}/prices",       # Tiingo écrit brk-b, comme Yahoo
+                         params={"startDate": start, "token": key}, timeout=30, tries=2)
+        except Exception as e:
+            errs[f"tiingo:{t}"] = str(e)[-60:]; time.sleep(1); continue           # un titre introuvable ne bloque pas le passage
         for d in r.json():
             out.append({"date": d["date"][:10], "ticker": t, "open": d.get("open"), "high": d.get("high"), "low": d.get("low"),
                         "close": d.get("close"), "adj_close": d.get("adjClose"), "volume": d.get("volume")})
         time.sleep(1)
     return out
 
-def twelvedata(key, tickers, budget_s):
+def twelvedata(key, tickers, budget_s, errs):
     out, t0 = [], time.time()
     for i in range(0, len(tickers), 8):                               # 8 crédits par minute = 8 titres par minute
         if time.time() - t0 > budget_s: break
         batch = tickers[i:i + 8]; back = {t.replace("-", "."): t for t in batch}   # Twelve Data écrit BRK.B
-        r = http_get("https://api.twelvedata.com/time_series",
-                     params={"symbol": ",".join(back), "interval": "1day", "outputsize": 30, "apikey": key}, timeout=60, tries=2)
-        j = r.json()
+        try:
+            r = http_get("https://api.twelvedata.com/time_series",
+                         params={"symbol": ",".join(back), "interval": "1day", "outputsize": 30, "apikey": key}, timeout=60, tries=2)
+            j = r.json()
+        except Exception as e:
+            errs[f"twelvedata:{','.join(batch)}"] = str(e)[-60:]; time.sleep(61); continue
+        if isinstance(j, dict) and j.get("status") == "error" and len(batch) > 1 and "code" in j:
+            errs[f"twelvedata:lot"] = str(j.get("message"))[:80]; time.sleep(61); continue
         if len(batch) == 1: j = {next(iter(back)): j}
         for sym, v in j.items():
             t = back.get(sym, sym)
@@ -70,15 +78,15 @@ def collect(run, mode, args):
     if not tk and not td:
         raise RuntimeError("aucune clé (TIINGO_KEY, TWELVEDATA_KEY) : rien à recouper")
     start = (pd.Timestamp.today() - pd.Timedelta(days=30)).date().isoformat()
-    rows, asked = [], {}
+    rows, asked, errs = [], {}, {}
     if tk:
         p = panel(run); k = run.state.get("tiingo_cursor", 0)
         todo = [p[(k + i) % len(p)] for i in range(min(45, len(p)))]; run.state["tiingo_cursor"] = (k + len(todo)) % max(len(p), 1)
-        rows += [dict(r, provider="tiingo") for r in tiingo(tk, todo, start)]; asked["tiingo"] = len(todo)
+        rows += [dict(r, provider="tiingo") for r in tiingo(tk, todo, start, errs)]; asked["tiingo"] = len(todo)
     if td:
         rnd = random.Random(today()); u = us_universe(run)
         todo = rnd.sample(u, min(args.limit or 250, len(u)))
-        rows += [dict(r, provider="twelvedata") for r in twelvedata(td, todo, 25 * 60)]; asked["twelvedata"] = len(todo)
+        rows += [dict(r, provider="twelvedata") for r in twelvedata(td, todo, 25 * 60, errs)]; asked["twelvedata"] = len(todo)
     df = pd.DataFrame(rows)
     if df.empty: raise RuntimeError("aucune donnée renvoyée par les sources de recoupement")
     for c in ["open", "high", "low", "close", "adj_close", "volume"]: df[c] = pd.to_numeric(df[c], errors="coerce").astype("float64")
@@ -86,6 +94,7 @@ def collect(run, mode, args):
     got = df.groupby("provider")["ticker"].nunique().to_dict()
     run.metrics["coverage_pct"] = round(100 * sum(got.values()) / max(sum(asked.values()), 1), 1)
     run.metrics.update({f"{p}_titres": got.get(p, 0) for p in asked})
+    run.metrics["erreurs"] = len(errs); run.metrics["exemples_erreurs"] = dict(list(errs.items())[:5])
     # Comparaison et vote (dernière séance commune de chaque titre)
     con, root = connect(); y = int(today()[:4]); con.register("c", df)
     r = con.execute(f"""WITH yh AS (SELECT ticker, date, close, adj_close FROM read_parquet({years_glob(root, 'prices_daily', [y])}, union_by_name=true)
