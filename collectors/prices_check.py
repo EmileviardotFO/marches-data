@@ -103,10 +103,10 @@ def collect(run, mode, args):
                      coalesce(abs(coalesce(c.adj_close, c.close)/yh.adj_close-1), 9)) dev
               FROM c JOIN yh ON yh.ticker = c.ticker AND yh.date = c.date WHERE yh.close > 0),
         last AS (SELECT * FROM j QUALIFY row_number() OVER (PARTITION BY provider, ticker ORDER BY date DESC)=1),
-        both AS (SELECT a.ticker, a.dev da, b.dev db, abs(a.sc/b.sc-1) dab FROM last a JOIN last b ON a.ticker=b.ticker AND a.date=b.date
+        trio AS (SELECT a.ticker, a.dev da, b.dev db, abs(a.sc/b.sc-1) dab FROM last a JOIN last b ON a.ticker=b.ticker AND a.date=b.date
                  WHERE a.provider='tiingo' AND b.provider='twelvedata')
         SELECT (SELECT count(*) FROM last), (SELECT median(dev)*100 FROM last), (SELECT sum(dev > {TOL}) FROM last),
-               (SELECT count(*) FROM both), (SELECT sum(da > {TOL} AND db > {TOL} AND dab <= {TOL}) FROM both)""").fetchone()
+               (SELECT count(*) FROM trio), (SELECT sum(da > {TOL} AND db > {TOL} AND dab <= {TOL}) FROM trio)""").fetchone()
     run.metrics.update({"recoupes": r[0], "ecart_median_pct": round(r[1] or 0, 3), "desaccords_2pct": int(r[2] or 0),
                         "votes_a_trois": r[3], "erreurs_yahoo_confirmees": int(r[4] or 0)})
     run.notes.append(f"{r[0]} recoupements · écart médian {round(r[1] or 0, 3)} % · {int(r[2] or 0)} désaccords > 2 % · "
