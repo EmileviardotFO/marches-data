@@ -146,5 +146,21 @@
     "min_couverture_pct": 70
    }
   }
+ },
+ "world_bank": {
+  "cadence_hours": 200,
+  "licence": "World Bank WDI — CC BY 4.0 par défaut, exceptions tiers; stockage privé uniquement; attribution World Bank: World Development Indicators",
+  "keep_raw": false,
+  "seuils": {
+   "incremental": {
+    "min_lignes": 1000,
+    "min_couverture_pct": 100
+   },
+   "backfill": {
+    "min_lignes": 10000,
+    "min_couverture_pct": 100
+   }
+  },
+  "note": "Dates de publication inconnues; pas de rejeu point-in-time. Quota numérique ND."
  }
 }
