@@ -3,21 +3,21 @@
  "sources": {
   "ecb_fx": {
    "statut": "ok",
-   "dernière réussite": "2026-12-14T21:22:18.895445+00:00",
-   "âge (h)": 29.3,
-   "lignes (dernier)": 264469,
+   "dernière réussite": "2026-12-16T07:47:19.019859+00:00",
+   "âge (h)": 9.9,
+   "lignes (dernier)": 203,
    "Mo vérifiés (dernier)": 0.0,
-   "dernière observation": null,
+   "dernière observation": "2026-12-15",
    "mesures": {},
    "erreur": null,
    "notes": [
-    "44 devises, jusqu'au 2026-12-14"
+    "29 devises, jusqu'au 2026-12-15"
    ]
   },
   "sec_tickers": {
    "statut": "ok",
-   "dernière réussite": "2026-12-16T02:16:34.928739+00:00",
-   "âge (h)": 0.4,
+   "dernière réussite": "2026-12-16T17:09:27.122246+00:00",
+   "âge (h)": 0.5,
    "lignes (dernier)": 10348,
    "Mo vérifiés (dernier)": 0.2,
    "dernière observation": null,
@@ -30,7 +30,7 @@
   "sec_facts": {
    "statut": "ok",
    "dernière réussite": "2026-12-14T21:50:42.466495+00:00",
-   "âge (h)": 28.9,
+   "âge (h)": 43.8,
    "lignes (dernier)": 17806927,
    "Mo vérifiés (dernier)": 156.1,
    "dernière observation": "2026-12-11",
@@ -42,23 +42,23 @@
   },
   "coingecko": {
    "statut": "ok",
-   "dernière réussite": "2026-12-15T19:36:37.272566+00:00",
-   "âge (h)": 7.1,
-   "lignes (dernier)": 37693,
+   "dernière réussite": "2026-12-16T11:46:30.293150+00:00",
+   "âge (h)": 5.9,
+   "lignes (dernier)": 37618,
    "Mo vérifiés (dernier)": 2.3,
-   "dernière observation": "2026-12-15",
+   "dernière observation": "2026-12-16",
    "mesures": {
-    "coverage_pct": 81.2
+    "coverage_pct": 81.1
    },
    "erreur": null,
    "notes": [
-    "20806 monnaies référencées, 16887 avec marché"
+    "20767 monnaies référencées, 16851 avec marché"
    ]
   },
   "firds": {
    "statut": "ok",
    "dernière réussite": "2026-12-14T21:24:44.479007+00:00",
-   "âge (h)": 29.3,
+   "âge (h)": 44.2,
    "lignes (dernier)": 1731404,
    "Mo vérifiés (dernier)": 0.0,
    "dernière observation": null,
@@ -70,33 +70,33 @@
   },
   "prices_yahoo": {
    "statut": "ok",
-   "dernière réussite": "2026-12-15T16:15:41.278296+00:00",
-   "âge (h)": 10.4,
-   "lignes (dernier)": 63077,
-   "Mo vérifiés (dernier)": 1.3,
-   "dernière observation": "2026-12-15",
+   "dernière réussite": "2026-12-16T09:57:52.430711+00:00",
+   "âge (h)": 7.7,
+   "lignes (dernier)": 54223,
+   "Mo vérifiés (dernier)": 1.1,
+   "dernière observation": "2026-12-16",
    "mesures": {
-    "coverage_pct": 94.3,
+    "coverage_pct": 89.1,
     "demandes": 10376,
-    "avec_cours": 9789,
-    "sans_donnees": 587,
-    "dont_limitation_debit": 350,
+    "avec_cours": 9245,
+    "sans_donnees": 1131,
+    "dont_limitation_debit": 198,
     "non_tentes_budget": 0,
     "inconnus_presumes_exclus": 0,
     "inconnus_presumes_total": 0
    },
    "erreur": null,
    "notes": [
-    "10376 demandés · 9789 avec cours (94.3 %) · 587 sans données dont 350 limitation de débit · 0 inconnus présumés non redemandés cette fois (retest hebdo) · univers 10376"
+    "10376 demandés · 9245 avec cours (89.1 %) · 1131 sans données dont 198 limitation de débit · 0 inconnus présumés non redemandés cette fois (retest hebdo) · univers 10376"
    ]
   },
   "fred": {
    "statut": "ok",
-   "dernière réussite": "2026-12-14T22:53:08.079021+00:00",
-   "âge (h)": 27.8,
-   "lignes (dernier)": 5522,
+   "dernière réussite": "2026-12-16T09:33:20.275693+00:00",
+   "âge (h)": 8.1,
+   "lignes (dernier)": 5519,
    "Mo vérifiés (dernier)": 0.0,
-   "dernière observation": "2026-12-14",
+   "dernière observation": "2026-12-15",
    "mesures": {
     "coverage_pct": 100.0,
     "series": 39,
@@ -110,7 +110,7 @@
   "gleif": {
    "statut": "ok",
    "dernière réussite": "2026-12-14T22:42:23.962629+00:00",
-   "âge (h)": 28.0,
+   "âge (h)": 42.9,
    "lignes (dernier)": 13123521,
    "Mo vérifiés (dernier)": 170.8,
    "dernière observation": "2026-12-14",
@@ -125,8 +125,8 @@
   },
   "openfigi": {
    "statut": "ok",
-   "dernière réussite": "2026-12-15T16:39:46.456280+00:00",
-   "âge (h)": 10.0,
+   "dernière réussite": "2026-12-16T07:57:26.997470+00:00",
+   "âge (h)": 9.7,
    "lignes (dernier)": 0,
    "Mo vérifiés (dernier)": 0.0,
    "dernière observation": null,
@@ -140,52 +140,59 @@
    ]
   },
   "prices_check": {
-   "statut": "partiel",
+   "statut": "ok",
+   "dernière réussite": "2026-12-16T02:27:24.085892+00:00",
+   "âge (h)": 15.2,
+   "lignes (dernier)": 6596,
+   "Mo vérifiés (dernier)": 0.2,
+   "dernière observation": "2026-12-15",
+   "mesures": {
+    "coverage_pct": 81.0,
+    "tiingo_titres": 45,
+    "twelvedata_titres": 189,
+    "erreurs": 0,
+    "exemples_erreurs": {},
+    "recoupes": 233,
+    "ecart_median_pct": 0.816,
+    "desaccords_2pct": 52,
+    "votes_a_trois": 45,
+    "erreurs_yahoo_confirmees": 8
+   },
+   "erreur": null,
+   "notes": [
+    "233 recoupements · écart médian 0.816 % · 52 désaccords > 2 % · 8 erreurs Yahoo confirmées par les deux sources (sur 45 votes à trois)"
+   ]
+  },
+  "world_bank": {
+   "statut": "erreur",
    "dernière réussite": null,
    "âge (h)": null,
    "lignes (dernier)": 0,
    "Mo vérifiés (dernier)": 0.0,
-   "dernière observation": "2026-12-14",
-   "mesures": {
-    "coverage_pct": 59.0,
-    "tiingo_titres": 5,
-    "twelvedata_titres": 57,
-    "erreurs": 40,
-    "exemples_erreurs": {
-     "tiingo:MCD": "://api.tiingo.com/tiingo/daily/mcd/prices (<Response [429]>)",
-     "tiingo:INTU": "//api.tiingo.com/tiingo/daily/intu/prices (<Response [429]>)",
-     "tiingo:PM": "s://api.tiingo.com/tiingo/daily/pm/prices (<Response [429]>)",
-     "tiingo:RBLX": "//api.tiingo.com/tiingo/daily/rblx/prices (<Response [429]>)",
-     "tiingo:APH": "://api.tiingo.com/tiingo/daily/aph/prices (<Response [429]>)"
-    },
-    "recoupes": 59,
-    "ecart_median_pct": 0.0,
-    "desaccords_2pct": 0,
-    "votes_a_trois": 0,
-    "erreurs_yahoo_confirmees": 0
-   },
-   "erreur": "couverture 59.0 % < seuil 70 %",
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": "RuntimeError: Échec après 3 essais : https://api.worldbank.org/v2/country/all/indicator/FP.CPI.TOTL.ZG (HTTPSConnectionPool(host='api.worldbank.org', port=443): Read timed out. (read timeout=60))",
    "notes": []
   }
  },
  "coverage": {
-  "actions/ETF avec un cours < 7 jours": "9711 / 10376",
+  "actions/ETF avec un cours < 7 jours": "9743 / 10376",
   "instruments UE référencés (FIRDS)": 865702,
   "sociétés US référencées (SEC)": 10348,
-  "crypto : backfill 365 j": "60 / 1000"
+  "crypto : backfill 365 j": "120 / 1000"
  },
  "quality": {
-  "lignes de cours (10 j)": 63273,
+  "lignes de cours (10 j)": 64402,
   "cours nuls ou négatifs": 0,
-  "variations > 50 % en un jour (à vérifier)": 256
+  "variations > 50 % en un jour (à vérifier)": 281
  },
  "costs": {
-  "R2 stockage": "0.71 Go / 10 Go gratuits",
-  "R2 écritures du mois (≈)": "1534 / 1 000 000",
-  "CoinGecko appels du mois": "200 / 10000",
+  "R2 stockage": "0.81 Go / 10 Go gratuits",
+  "R2 écritures du mois (≈)": "1742 / 1 000 000",
+  "CoinGecko appels du mois": "330 / 10000",
   "GitHub Actions": "0 $ (dépôt public)"
  },
  "alerts": [
-  "prices_check : partiel"
+  "world_bank : erreur"
  ]
 }
