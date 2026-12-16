@@ -1,0 +1,191 @@
+{
+ "date": "2026-12-16",
+ "sources": {
+  "ecb_fx": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:22:18.895445+00:00",
+   "âge (h)": 29.3,
+   "lignes (dernier)": 264469,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "44 devises, jusqu'au 2026-12-14"
+   ]
+  },
+  "sec_tickers": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-16T02:16:34.928739+00:00",
+   "âge (h)": 0.4,
+   "lignes (dernier)": 10348,
+   "Mo vérifiés (dernier)": 0.2,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "10348 titres"
+   ]
+  },
+  "sec_facts": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:50:42.466495+00:00",
+   "âge (h)": 28.9,
+   "lignes (dernier)": 17806927,
+   "Mo vérifiés (dernier)": 156.1,
+   "dernière observation": "2026-12-11",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "faits déposés jusqu'au 2026-12-11 (relecture depuis l’origine)"
+   ]
+  },
+  "coingecko": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-15T19:36:37.272566+00:00",
+   "âge (h)": 7.1,
+   "lignes (dernier)": 37693,
+   "Mo vérifiés (dernier)": 2.3,
+   "dernière observation": "2026-12-15",
+   "mesures": {
+    "coverage_pct": 81.2
+   },
+   "erreur": null,
+   "notes": [
+    "20806 monnaies référencées, 16887 avec marché"
+   ]
+  },
+  "firds": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:24:44.479007+00:00",
+   "âge (h)": 29.3,
+   "lignes (dernier)": 1731404,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "865702 instruments (publication du 2026-12-12)"
+   ]
+  },
+  "prices_yahoo": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-15T16:15:41.278296+00:00",
+   "âge (h)": 10.4,
+   "lignes (dernier)": 63077,
+   "Mo vérifiés (dernier)": 1.3,
+   "dernière observation": "2026-12-15",
+   "mesures": {
+    "coverage_pct": 94.3,
+    "demandes": 10376,
+    "avec_cours": 9789,
+    "sans_donnees": 587,
+    "dont_limitation_debit": 350,
+    "non_tentes_budget": 0,
+    "inconnus_presumes_exclus": 0,
+    "inconnus_presumes_total": 0
+   },
+   "erreur": null,
+   "notes": [
+    "10376 demandés · 9789 avec cours (94.3 %) · 587 sans données dont 350 limitation de débit · 0 inconnus présumés non redemandés cette fois (retest hebdo) · univers 10376"
+   ]
+  },
+  "fred": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T22:53:08.079021+00:00",
+   "âge (h)": 27.8,
+   "lignes (dernier)": 5522,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-14",
+   "mesures": {
+    "coverage_pct": 100.0,
+    "series": 39,
+    "en_echec": []
+   },
+   "erreur": null,
+   "notes": [
+    "39/39 séries"
+   ]
+  },
+  "gleif": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T22:42:23.962629+00:00",
+   "âge (h)": 28.0,
+   "lignes (dernier)": 13123521,
+   "Mo vérifiés (dernier)": 170.8,
+   "dernière observation": "2026-12-14",
+   "mesures": {
+    "entites": 3527236,
+    "isin_lei": 9596285
+   },
+   "erreur": null,
+   "notes": [
+    "3527236 entités LEI (publication 2026-12-14) · 9596285 correspondances ISIN→LEI (publication 2026-12-14)"
+   ]
+  },
+  "openfigi": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-15T16:39:46.456280+00:00",
+   "âge (h)": 10.0,
+   "lignes (dernier)": 0,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {
+    "restant_avant": 0,
+    "coverage_pct": 100.0
+   },
+   "erreur": null,
+   "notes": [
+    "univers entièrement rapproché"
+   ]
+  },
+  "prices_check": {
+   "statut": "partiel",
+   "dernière réussite": null,
+   "âge (h)": null,
+   "lignes (dernier)": 0,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-14",
+   "mesures": {
+    "coverage_pct": 59.0,
+    "tiingo_titres": 5,
+    "twelvedata_titres": 57,
+    "erreurs": 40,
+    "exemples_erreurs": {
+     "tiingo:MCD": "://api.tiingo.com/tiingo/daily/mcd/prices (<Response [429]>)",
+     "tiingo:INTU": "//api.tiingo.com/tiingo/daily/intu/prices (<Response [429]>)",
+     "tiingo:PM": "s://api.tiingo.com/tiingo/daily/pm/prices (<Response [429]>)",
+     "tiingo:RBLX": "//api.tiingo.com/tiingo/daily/rblx/prices (<Response [429]>)",
+     "tiingo:APH": "://api.tiingo.com/tiingo/daily/aph/prices (<Response [429]>)"
+    },
+    "recoupes": 59,
+    "ecart_median_pct": 0.0,
+    "desaccords_2pct": 0,
+    "votes_a_trois": 0,
+    "erreurs_yahoo_confirmees": 0
+   },
+   "erreur": "couverture 59.0 % < seuil 70 %",
+   "notes": []
+  }
+ },
+ "coverage": {
+  "actions/ETF avec un cours < 7 jours": "9711 / 10376",
+  "instruments UE référencés (FIRDS)": 865702,
+  "sociétés US référencées (SEC)": 10348,
+  "crypto : backfill 365 j": "60 / 1000"
+ },
+ "quality": {
+  "lignes de cours (10 j)": 63273,
+  "cours nuls ou négatifs": 0,
+  "variations > 50 % en un jour (à vérifier)": 256
+ },
+ "costs": {
+  "R2 stockage": "0.71 Go / 10 Go gratuits",
+  "R2 écritures du mois (≈)": "1534 / 1 000 000",
+  "CoinGecko appels du mois": "200 / 10000",
+  "GitHub Actions": "0 $ (dépôt public)"
+ },
+ "alerts": [
+  "prices_check : partiel"
+ ]
+}
