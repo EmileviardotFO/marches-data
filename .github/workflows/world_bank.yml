@@ -1,0 +1,17 @@
+name: World Bank — WDI
+on:
+  push:
+    paths:
+      - '.github/workflows/world_bank.yml'
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: backfill}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with:
+      module: world_bank
+      mode: ${{ inputs.mode || 'backfill' }}
+      limit: "0"
+      timeout: 20
+    secrets: inherit
