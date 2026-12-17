@@ -162,5 +162,21 @@
    }
   },
   "note": "Dates de publication inconnues; pas de rejeu point-in-time. Quota numérique ND."
+ },
+ "eurostat": {
+  "cadence_hours": 200,
+  "licence": "Eurostat — réutilisation autorisée avec attribution, exceptions individuelles; stockage privé",
+  "keep_raw": false,
+  "seuils": {
+   "backfill": {
+    "min_lignes": 3000,
+    "min_couverture_pct": 100
+   },
+   "incremental": {
+    "min_lignes": 300,
+    "min_couverture_pct": 100
+   }
+  },
+  "note": "Pilote une_rt_m, quota numérique ND, période de référence != disponibilité. Couverture série, pas couverture géographique."
  }
 }
