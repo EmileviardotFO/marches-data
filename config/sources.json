@@ -147,6 +147,15 @@
    }
   }
  },
+ "benchmark": {
+  "licence": "Yahoo Finance, usage personnel, historique de l’indice de prix en R2 privé",
+  "keep_raw": false,
+  "manual_only": true,
+  "seuils": {
+   "backfill": {"min_lignes": 15000, "min_couverture_pct": 100},
+   "incremental": {"min_lignes": 5, "min_couverture_pct": 100}
+  }
+ },
  "world_bank": {
   "cadence_hours": 200,
   "licence": "World Bank WDI — CC BY 4.0 par défaut, exceptions tiers; stockage privé uniquement; attribution World Bank: World Development Indicators",

@@ -1,0 +1,25 @@
+name: Benchmark GSPC
+on:
+  push:
+    branches: [codex/trading-pilot-availability]
+    paths: [collectors/benchmark.py, .github/workflows/benchmark.yml]
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [backfill, incremental], default: backfill}
+permissions: {contents: read}
+concurrency: {group: benchmark-repair, cancel-in-progress: false}
+jobs:
+  repair:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+      R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+      R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12', cache: pip}
+      - run: pip install -r requirements.txt 'exchange-calendars>=4.9,<5'
+      - run: python -m collectors.benchmark --mode ${{ inputs.mode || 'backfill' }}
+      - run: python -m research.trading_lab.inventory

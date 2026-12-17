@@ -48,3 +48,15 @@ def test_wdi_api():
                     (meta,[dict(r,value=float("inf"))]),(meta,[dict(r,date="2027")])]:
         with pytest.raises(ValueError):
             parse(m,rows)
+
+def test_benchmark_sessions():
+    from collectors.benchmark import validate
+    import pandas as pd
+    df = pd.DataFrame([dict(date="2025-01-02", ticker="^GSPC", open=1, close=2, adj_close=2)])
+    validate(df, ["2025-01-02"])
+    with pytest.raises(ValueError):
+        validate(df, ["2025-01-03"])
+    with pytest.raises(ValueError):
+        validate(pd.concat([df,df]), ["2025-01-02"])
+    with pytest.raises(ValueError):
+        validate(df.assign(close=0), ["2025-01-02"])
