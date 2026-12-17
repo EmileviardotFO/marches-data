@@ -1,0 +1,227 @@
+{
+ "date": "2026-12-17",
+ "sources": {
+  "ecb_fx": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-16T23:14:53.422336+00:00",
+   "âge (h)": 14.6,
+   "lignes (dernier)": 203,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-16",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "29 devises, jusqu'au 2026-12-16"
+   ]
+  },
+  "sec_tickers": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T12:56:51.042560+00:00",
+   "âge (h)": 0.9,
+   "lignes (dernier)": 10344,
+   "Mo vérifiés (dernier)": 0.2,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "10344 titres"
+   ]
+  },
+  "sec_facts": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:50:42.466495+00:00",
+   "âge (h)": 64.0,
+   "lignes (dernier)": 17806927,
+   "Mo vérifiés (dernier)": 156.1,
+   "dernière observation": "2026-12-11",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "faits déposés jusqu'au 2026-12-11 (relecture depuis l’origine)"
+   ]
+  },
+  "coingecko": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T10:01:02.438418+00:00",
+   "âge (h)": 3.8,
+   "lignes (dernier)": 19930,
+   "Mo vérifiés (dernier)": 0.5,
+   "dernière observation": "2026-12-17",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "backfill : 300/1000 monnaies"
+   ]
+  },
+  "firds": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T21:24:44.479007+00:00",
+   "âge (h)": 64.4,
+   "lignes (dernier)": 1731404,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "865702 instruments (publication du 2026-12-12)"
+   ]
+  },
+  "prices_yahoo": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T09:54:09.652061+00:00",
+   "âge (h)": 4.0,
+   "lignes (dernier)": 3844575,
+   "Mo vérifiés (dernier)": 72.5,
+   "dernière observation": "2026-12-17",
+   "mesures": {
+    "coverage_pct": 69.9,
+    "demandes": 1500,
+    "avec_cours": 1049,
+    "sans_donnees": 451,
+    "dont_limitation_debit": 450,
+    "non_tentes_budget": 0,
+    "inconnus_presumes_exclus": 207,
+    "inconnus_presumes_total": 207
+   },
+   "erreur": null,
+   "notes": [
+    "1500 demandés · 1049 avec cours (69.9 %) · 451 sans données dont 450 limitation de débit · 207 inconnus présumés non redemandés cette fois (retest hebdo) · univers 10376"
+   ]
+  },
+  "fred": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T01:51:03.938114+00:00",
+   "âge (h)": 12.0,
+   "lignes (dernier)": 5546,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-16",
+   "mesures": {
+    "coverage_pct": 100.0,
+    "series": 39,
+    "en_echec": []
+   },
+   "erreur": null,
+   "notes": [
+    "39/39 séries"
+   ]
+  },
+  "gleif": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-14T22:42:23.962629+00:00",
+   "âge (h)": 63.2,
+   "lignes (dernier)": 13123521,
+   "Mo vérifiés (dernier)": 170.8,
+   "dernière observation": "2026-12-14",
+   "mesures": {
+    "entites": 3527236,
+    "isin_lei": 9596285
+   },
+   "erreur": null,
+   "notes": [
+    "3527236 entités LEI (publication 2026-12-14) · 9596285 correspondances ISIN→LEI (publication 2026-12-14)"
+   ]
+  },
+  "openfigi": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T09:36:21.241546+00:00",
+   "âge (h)": 4.3,
+   "lignes (dernier)": 0,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {
+    "restant_avant": 0,
+    "coverage_pct": 100.0
+   },
+   "erreur": null,
+   "notes": [
+    "univers entièrement rapproché"
+   ]
+  },
+  "prices_check": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T13:22:06.268328+00:00",
+   "âge (h)": 0.5,
+   "lignes (dernier)": 6743,
+   "Mo vérifiés (dernier)": 0.2,
+   "dernière observation": "2026-12-16",
+   "mesures": {
+    "coverage_pct": 83.0,
+    "tiingo_titres": 45,
+    "twelvedata_titres": 195,
+    "erreurs": 0,
+    "exemples_erreurs": {},
+    "recoupes": 240,
+    "ecart_median_pct": 0.0,
+    "desaccords_2pct": 0,
+    "votes_a_trois": 45,
+    "erreurs_yahoo_confirmees": 0
+   },
+   "erreur": null,
+   "notes": [
+    "240 recoupements · écart médian 0.0 % · 0 désaccords > 2 % · 0 erreurs Yahoo confirmées par les deux sources (sur 45 votes à trois)"
+   ]
+  },
+  "world_bank": {
+   "statut": "partiel",
+   "dernière réussite": null,
+   "âge (h)": null,
+   "lignes (dernier)": 0,
+   "Mo vérifiés (dernier)": 3.1,
+   "dernière observation": "2025-01-01",
+   "mesures": {
+    "coverage_pct": 66.66666666666667,
+    "series": 4,
+    "requests_attempted": 9,
+    "failed": [
+     "NE.IMP.GNFS.ZS",
+     "FS.AST.PRVT.GD.ZS"
+    ],
+    "parquet_reread_series": 4
+   },
+   "erreur": "couverture 66.66666666666667 % < seuil 100 %",
+   "notes": []
+  },
+  "eurostat": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T07:06:37.669098+00:00",
+   "âge (h)": 6.7,
+   "lignes (dernier)": 1697,
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-10-01",
+   "mesures": {
+    "requests_attempted": 1,
+    "coverage_pct": 100,
+    "geo_observed": 37,
+    "geo_in_response": 38,
+    "periods_in_response": 46,
+    "nonnull_pct": 97.08,
+    "parquet_reread_rows": 1697,
+    "obs_min_date": "2023-01-01"
+   },
+   "erreur": null,
+   "notes": [
+    "Unemployment monthly SA total; country and aggregate codes; null historical publication dates, no historical PIT."
+   ]
+  }
+ },
+ "coverage": {
+  "actions/ETF avec un cours < 7 jours": "9743 / 10376",
+  "instruments UE référencés (FIRDS)": 865702,
+  "sociétés US référencées (SEC)": 10344,
+  "crypto : backfill 365 j": "300 / 1000"
+ },
+ "quality": {
+  "lignes de cours (10 j)": 74185,
+  "cours nuls ou négatifs": 0,
+  "variations > 50 % en un jour (à vérifier)": 335
+ },
+ "costs": {
+  "R2 stockage": "1.05 Go / 10 Go gratuits",
+  "R2 écritures du mois (≈)": "2459 / 1 000 000",
+  "CoinGecko appels du mois": "580 / 10000",
+  "GitHub Actions": "0 $ (dépôt public)"
+ },
+ "alerts": [
+  "world_bank : partiel"
+ ]
+}
