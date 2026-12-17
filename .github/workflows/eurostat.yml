@@ -1,0 +1,18 @@
+name: Eurostat — unemployment pilot
+on:
+  push:
+    paths:
+      - 'collectors/eurostat.py'
+      - '.github/workflows/eurostat.yml'
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [incremental, backfill], default: backfill}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with:
+      module: eurostat
+      mode: ${{ inputs.mode || 'backfill' }}
+      limit: "0"
+      timeout: 15
+    secrets: inherit
