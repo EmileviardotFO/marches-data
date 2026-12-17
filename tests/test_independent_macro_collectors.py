@@ -76,3 +76,19 @@ def test_resume_rechecks_every_partition():
     assert resume(run,"incremental")=={}
     state["last_verified"][sid]["rows"]=2
     assert resume(run,"backfill")=={}
+
+def test_wdi_intervals(monkeypatch):
+    from collectors import world_bank as wb
+    from types import SimpleNamespace
+    sid = 'NE.IMP.GNFS.ZS'
+    intervals = []
+    def fake(url, params, **kwargs):
+        intervals.append(params["date"])
+        row = dict(date=params["date"][:4], countryiso3code="FRA", country={"value":"France"},
+                   indicator={"id":sid},value=1)
+        meta = dict(page=1,pages=1,total=1,sourceid=2,lastupdated="2026-12-16")
+        return SimpleNamespace(json=lambda:[meta,[row]],request=SimpleNamespace(url=params["date"]))
+    monkeypatch.setattr(wb,"http_get",fake)
+    df = wb.fetch_api("test",sid,1960,2026,None)
+    assert intervals == ["1960:1979","1980:1999","2000:2019","2020:2026"]
+    assert list(df.source_url)==intervals
