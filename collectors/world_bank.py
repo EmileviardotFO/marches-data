@@ -49,6 +49,30 @@ def decode_zip(content, sid, start, end):
         raise ValueError("Duplicate observations")
     return out
 
+def decode_api(payload, sid, start, end):
+    meta, rows = payload
+    if (str(meta["sourceid"]) != "2" or int(meta["page"]) != 1
+            or int(meta["pages"]) != 1 or len(rows) != int(meta["total"])):
+        raise ValueError("Incomplete WDI response")
+    groups = {"XD":"HIC", "XM":"LIC", "XN":"LMC", "XY":"INX", "XT":"UMC"}
+    data = []
+    for r in rows:
+        year = int(r["date"])
+        if r["indicator"]["id"] != sid or not start <= year <= end:
+            raise ValueError("Unexpected series or year")
+        if r["value"] is None:
+            continue
+        code = r["countryiso3code"] or groups.get(r["country"]["id"])
+        if not code or not __import__("math").isfinite(r["value"]):
+            raise ValueError("Unknown economy or nonfinite WDI value")
+        data.append(dict(date=f"{year}-01-01", economy=code, economy_name=r["country"]["value"],
+                         series_id=sid, value=float(r["value"]), observation_status=r.get("obs_status") or "",
+                         dataset_updated=meta.get("lastupdated")))
+    df = pd.DataFrame(data)
+    if df.empty or df.duplicated(["economy", "date"]).any():
+        raise ValueError("Empty or duplicate WDI data")
+    return df
+
 def collect(run, mode, args):
     if not run.store.s3:
         raise RuntimeError("Private R2 required")
@@ -65,13 +89,19 @@ def collect(run, mode, args):
         url = BASE + sid
         params = dict(source=2, downloadformat="csv", dataformat="table")
         try:
-            r = http_get(url, params=params, timeout=40, tries=2, on_attempt=attempt)
-            df = decode_zip(r.content, sid, start, end)
+            try:
+                query = dict(format="json", date=f"{start}:{end}", per_page=20000, source=2)
+                r = http_get(url, params=query, timeout=50, tries=1, on_attempt=attempt)
+                df = decode_api(r.json(), sid, start, end)
+            except (RuntimeError, ValueError, TypeError, KeyError) as exc:
+                log.warning("WDI %s JSON %s, retry via ZIP", sid, type(exc).__name__)
+                r = http_get(url, params=params, timeout=60, tries=2, on_attempt=attempt)
+                df = decode_zip(r.content, sid, start, end)
         except Exception as exc:
             failed.append(sid)
             log.warning("WDI %s failed: %s", sid, type(exc).__name__)
             continue
-        df = run.stamp(df, url+"?source=2&downloadformat=csv&dataformat=table", None)
+        df = run.stamp(df, r.request.url, None)
         first = len(run.files)
         write_by_year(run,"world_bank_wdi",df,"date",name=run.id+"-"+sid,schema=schema)
         n = 0

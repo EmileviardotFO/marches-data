@@ -35,3 +35,16 @@ def test_eurostat_bad_rate():
     c["value"]["0"]=101
     with pytest.raises(ValueError):
         decode(c)
+
+def test_wdi_api():
+    from collectors.world_bank import decode_api
+    meta = dict(page=1, pages=1, sourceid="2", total=1)
+    r = dict(date="2024", indicator={"id":"TEST"}, countryiso3code="",
+             country={"id":"XD", "value":"High income"}, value=0)
+    def parse(m, rows):
+        return decode_api([m, rows], "TEST", 1960, 2026)
+    assert parse(meta,[r]).iloc[0]["economy"] == "HIC"
+    for m, rows in [(dict(meta,pages=2),[r]), (dict(meta,total=2),[r,r]),
+                    (meta,[dict(r,value=float("inf"))]),(meta,[dict(r,date="2027")])]:
+        with pytest.raises(ValueError):
+            parse(m,rows)
