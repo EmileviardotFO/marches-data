@@ -60,3 +60,19 @@ def test_benchmark_sessions():
         validate(pd.concat([df,df]), ["2025-01-02"])
     with pytest.raises(ValueError):
         validate(df.assign(close=0), ["2025-01-02"])
+
+def test_resume_rechecks_every_partition():
+    import datetime as dt
+    from types import SimpleNamespace
+    from collectors.world_bank import SERIES, resume
+    import pandas as pd
+    rid = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT010101-a")
+    sid = SERIES[0]
+    state = dict(last_run=rid,last_verified={sid:dict(rows=1,mode="backfill",run_id=rid)})
+    store = SimpleNamespace(list=lambda _: [(f"x/{rid}-{sid}.parquet",10)],
+                            get_parquet=lambda _: pd.DataFrame([dict(run_id=rid,series_id=sid)]))
+    run = SimpleNamespace(state=state,store=store)
+    assert resume(run,"backfill")=={sid:1}
+    assert resume(run,"incremental")=={}
+    state["last_verified"][sid]["rows"]=2
+    assert resume(run,"backfill")=={}

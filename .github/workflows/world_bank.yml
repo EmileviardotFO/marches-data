@@ -1,5 +1,8 @@
 name: World Bank — WDI
 on:
+  push:
+    branches: [codex/trading-pilot-availability]
+    paths: [collectors/world_bank.py]
   schedule: [{cron: '17 03 * * 2'}]
   workflow_dispatch:
     inputs:
@@ -9,7 +12,7 @@ jobs:
     uses: ./.github/workflows/_collect.yml
     with:
       module: world_bank
-      mode: ${{ inputs.mode || 'incremental' }}
+      mode: ${{ inputs.mode || (github.event_name == 'push' && 'backfill' || 'incremental') }}
       limit: "0"
       timeout: 20
     secrets: inherit
