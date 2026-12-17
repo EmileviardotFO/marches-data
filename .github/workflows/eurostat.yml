@@ -1,5 +1,6 @@
 name: Eurostat — unemployment pilot
 on:
+  schedule: [{cron: '43 07 * * 1'}]
   push:
     paths:
       - 'collectors/eurostat.py'
@@ -12,7 +13,7 @@ jobs:
     uses: ./.github/workflows/_collect.yml
     with:
       module: eurostat
-      mode: ${{ inputs.mode || 'backfill' }}
+      mode: ${{ inputs.mode || 'incremental' }}
       limit: "0"
       timeout: 15
     secrets: inherit
