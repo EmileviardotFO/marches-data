@@ -95,6 +95,13 @@ def analyse(con, source, day):
         count(DISTINCT ticker) FILTER (WHERE a > 0.0005) titres_ajustes_revises FROM
         (SELECT ticker, d, max(close)/min(close)-1 c, max(adj_close)/min(adj_close)-1 a FROM px_raw
          WHERE is_final AND close > 0 AND adj_close > 0 GROUP BY 1, 2 HAVING count(DISTINCT run_id) > 1)""")[0]
+    # Fraîcheur réelle : dernière clôture définitive par titre américain, et apport de chaque passage récent.
+    us = "ticker NOT LIKE '%.%' AND ticker NOT LIKE '%=%' AND ticker NOT LIKE '^%' AND ticker NOT LIKE '%-USD'"
+    out["derniere_cloture_US"] = {str(r["d"]): r["n"] for r in rows(con, f"""SELECT d, count(*) n FROM
+        (SELECT max(d) d FROM px_final WHERE {us} GROUP BY ticker) GROUP BY 1 ORDER BY 1 DESC LIMIT 5""")}
+    out["passages_US"] = [f"{r['run']} séance {r['d']} : {r['n']} titres, définitif={r['f']}" for r in rows(con, f"""SELECT
+        strftime(run_ts, '%m-%d %H:%M') run, d, count(DISTINCT ticker) n, bool_and(is_final) f FROM px_raw
+        WHERE {us} AND run_ts >= CAST(? AS TIMESTAMP) - INTERVAL 3 DAY AND d >= CAST(? AS DATE) - 4 GROUP BY 1, 2 ORDER BY 1, 2""", [day, day])]
     out["panel"] = rows(con, f"""SELECT ticker, classe, motifs, seances, completude_pct, premiere, derniere FROM qualification
         WHERE ticker IN ({', '.join(repr(t) for t in PANEL)}) ORDER BY 1""")
     return out
