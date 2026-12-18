@@ -42,6 +42,12 @@ def build():
             status = f"observations anciennes ({lag} j ouvrés)"           # le collecteur tourne mais la source ne livre plus de données récentes
         rep["sources"][src] = {"statut": status, "dernière réussite": ok[-1]["started_at"] if ok else None, "âge (h)": round(age, 1) if age else None,
                                "lignes (dernier)": ok[-1]["rows"] if ok else 0,
+                               "dernier passage": (last or {}).get("started_at"),
+                               "mode dernier passage": (last or {}).get("mode"),
+                               "statut dernier passage": (last or {}).get("status"),
+                               "lignes dernier passage": (last or {}).get("rows"),
+                               "derniere reussite par mode": {m: next((r["started_at"] for r in reversed(ok) if r.get("mode") == m), None)
+                                                              for m in ("incremental", "backfill")},
                                "Mo vérifiés (dernier)": round((last or {}).get("bytes_verified", 0) / 1e6, 1), "dernière observation": obs,
                                "mesures": (last or {}).get("metrics", {}), "erreur": last.get("error") if last and last["status"] in ("error", "partiel") else None,
                                "notes": (ok[-1].get("notes") if ok else [])}
@@ -69,9 +75,13 @@ def build():
 
 def to_md(rep):
     L = [f"# Santé des données — {rep['date']}", ""]
-    L += ["**Alertes** : " + ("aucune" if not rep["alerts"] else "; ".join(rep["alerts"])), "", "## Sources", "| Source | Statut | Dernière réussite | Dernière observation | Lignes | Mo vérifiés | Détail |", "|---|---|---|---|---|---|---|"]
+    L += ["**Alertes** : " + ("aucune" if not rep["alerts"] else "; ".join(rep["alerts"])), "", "## Sources", "| Source | Statut | Dernière réussite | Dernière observation | Lignes (dernier succès) | Mo vérifiés (dernier passage) | Détail |", "|---|---|---|---|---|---|---|"]
     for s, v in rep["sources"].items():
         L.append(f"| {s} | {v['statut']} | {(v['dernière réussite'] or '—')[:16]} | {v['dernière observation'] or '—'} | {v['lignes (dernier)']} | {v['Mo vérifiés (dernier)']} | {v['erreur'] or '; '.join(v['notes'] or [])} |")
+    L += ["", "## Derniers passages (distincts des derniers succès)", "| Source | Passage UTC | Mode | Statut | Lignes | Dernier succès incrémental | Dernier succès backfill |", "|---|---|---|---|---:|---|---|"]
+    for s, v in rep["sources"].items():
+        modes = v.get("derniere reussite par mode", {})
+        L.append(f"| {s} | {v.get('dernier passage') or 'ND'} | {v.get('mode dernier passage') or 'ND'} | {v.get('statut dernier passage') or 'ND'} | {v.get('lignes dernier passage') if v.get('lignes dernier passage') is not None else 'ND'} | {modes.get('incremental') or 'ND'} | {modes.get('backfill') or 'ND'} |")
     for sec, title in [("coverage", "Couverture"), ("quality", "Qualité"), ("costs", "Coûts")]:
         L += ["", f"## {title}"] + [f"- {k} : **{v}**" for k, v in rep[sec].items()]
     return "\n".join(L) + "\n"
