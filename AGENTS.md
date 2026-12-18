@@ -125,3 +125,16 @@ Secrets : `TIINGO_KEY`, `TWELVEDATA_KEY` (une source sans clé est sautée).
 avancement, brief du double contrôle, `suivi.json`, générés par `scripts/suivi.py` de ce dépôt-là) dans
 `20 Patrimoine/Bourse/Invest Outlook/Suivi/` du coffre privé `cerveau`, via `CERVEAU_TOKEN`. Ne lit aucune donnée R2, n'écrit rien ici ;
 pas de commit s'il n'y a rien de nouveau. Les notes se corrigent dans le script d'Invest, jamais dans le coffre.
+
+## Qualification des cours (18/12/2026) — `mdata/prices.py` + `checks/prices_quality.py`
+Lecture seule de `prices_daily` ; aucun collecteur modifié. Workflow `prices_quality.yml`, mardi-samedi 05:37 UTC (+ retard GitHub).
+- **Clôture définitive** : passage DÉMARRÉ (heure dans `run_id`) après la clôture + 30 min. Limites UTC fixes : Europe 17:00, États-Unis 21:30,
+  le reste (contrats à terme, devises, crypto, autres places) lendemain 00:30. Ne pas utiliser `collected_at`, posé à l'écriture.
+- **Rendements** : `px_ret` ne compare que deux séances d'un même passage. La lecture simple « dernière collecte » mélange des échelles après une division ou un dividende.
+- **Tout nouveau calcul sur les cours passe par `create_views`** (`px_final`, `px_ret`). Les screeners et `health.py` utilisent encore la lecture simple.
+- **Causes des variations > 50 %** (première vérifiée) : provisoire, melange_millesimes, trou_de_cotation, aller_retour, operation_sur_titre, bon_ou_droit, cours_sous_1, peu_liquide, a_verifier.
+  Ce sont des règles de tri, pas des preuves : `aller_retour` peut être un vrai mouvement, `a_verifier` demande une source.
+- **Classes d'historique** (titres US, trois années civiles, calendrier = séances de `^GSPC`) : A complet et sans réserve ; B au moins 250 séances, plus court, sans réserve ;
+  C avec motifs ; D moins de 250 séances. Aucune classe ne prouve la disponibilité à la date (point-in-time) ni l'absence de biais de survie.
+- **Fraîcheur** : part des titres US ayant la clôture de la dernière séance de `^GSPC`. `coverage_pct` du collecteur compte tout titre ayant au moins une ligne sur 7 jours : il ne la mesure pas.
+- Sorties R2 privées : `curated/price_extremes/`, `curated/price_qualification/`, `reports/quality/prices_latest.json`. Journal public : comptages seulement.

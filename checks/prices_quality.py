@@ -61,6 +61,15 @@ SELECT *, concat_ws(';',
 FROM m"""
 
 
+# Les cas « a_verifier » sont confrontés à Tiingo / Twelve Data quand la même paire de séances y figure.
+RECOUP_SQL = """WITH c AS (SELECT provider, ticker, TRY_CAST(date AS DATE) d, close FROM {src} WHERE close > 0
+    QUALIFY row_number() OVER (PARTITION BY provider, ticker, date ORDER BY collected_at DESC)=1),
+v AS (SELECT e.ticker, e.d, bool_or(abs((a.close/b.close-1) - e.variation) <= 0.05) confirme FROM extremes e
+      JOIN c a ON a.ticker=e.ticker AND a.d=e.d JOIN c b ON b.ticker=e.ticker AND b.d=e.prev_d AND b.provider=a.provider
+      WHERE e.cause='a_verifier' GROUP BY 1, 2)
+SELECT count(*) recoupes, count(*) FILTER (WHERE confirme) confirmes FROM v"""
+
+
 def rows(con, sql, args=None):
     r = con.execute(sql, args or []); n = [c[0] for c in r.description]
     return [dict(zip(n, v)) for v in r.fetchall()]
@@ -102,6 +111,10 @@ def analyse(con, source, day):
     out["passages_US"] = [f"{r['run']} séance {r['d']} : {r['n']} titres, définitif={r['f']}" for r in rows(con, f"""SELECT
         strftime(run_ts, '%m-%d %H:%M') run, d, count(DISTINCT ticker) n, bool_and(is_final) f FROM px_raw
         WHERE {us} AND run_ts >= CAST(? AS TIMESTAMP) - INTERVAL 3 DAY AND d >= CAST(? AS DATE) - 4 GROUP BY 1, 2 ORDER BY 1, 2""", [day, day])]
+    last = rows(con, "SELECT max(d) d FROM px_final WHERE ticker = '^GSPC'")[0]["d"]
+    n_us = rows(con, f"SELECT count(DISTINCT ticker) n, count(DISTINCT ticker) FILTER (WHERE d = ?) k FROM px_final WHERE {us} AND d >= CAST(? AS DATE) - 7", [last, day])[0]
+    out["fraicheur_US"] = {"derniere_seance": last, "titres_a_jour": n_us["k"], "titres_actifs_7j": n_us["n"],
+                           "pct": round(100 * n_us["k"] / n_us["n"], 1) if n_us["n"] else None}
     out["panel"] = rows(con, f"""SELECT ticker, classe, motifs, seances, completude_pct, premiere, derniere FROM qualification
         WHERE ticker IN ({', '.join(repr(t) for t in PANEL)}) ORDER BY 1""")
     return out
@@ -112,6 +125,10 @@ def main():
     con, root = connect(); y = int(today()[:4])
     con.execute("SET preserve_insertion_order=false")
     out = analyse(con, f"read_parquet({years_glob(root, 'prices_daily', [y - 2, y - 1, y])}, union_by_name=true)", today())
+    try:
+        out["a_verifier_recoupement"] = rows(con, RECOUP_SQL.format(src=f"read_parquet({years_glob(root, 'prices_check', [y - 1, y])}, union_by_name=true)"))[0]
+    except FileNotFoundError:
+        out["a_verifier_recoupement"] = None
     if not a.dry_run:
         from mdata.storage import Store
         st, rid = Store(), now_utc().strftime("%Y%m%dT%H%M%S"); out["ecrits"] = {}
@@ -123,6 +140,9 @@ def main():
                 if len(st.get_parquet(key)) != len(df): raise RuntimeError(f"relecture incomplète : {key}")
             out["ecrits"][ds] = len(df)
         st.put_json("reports/quality/prices_latest.json", out)
+    f = out["fraicheur_US"]
+    if f["pct"] is not None and f["pct"] < 85:          # signalé sans faire échouer : Yahoo complète en général au passage suivant
+        print(f"::warning::clôtures du {f['derniere_seance']} présentes pour {f['pct']} % des titres américains seulement")
     print("QUALITE_COURS " + json.dumps(out, ensure_ascii=False, default=str))
     con.close()
 

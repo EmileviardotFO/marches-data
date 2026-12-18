@@ -66,3 +66,17 @@ def test_classes_d_historique():
 def test_bilan_public_sans_cours():
     out = str(analyse(con_with(split_rows()), "src", "2026-12-18"))
     assert "SPL" not in out and "'close'" not in out
+
+def test_fraicheur_compte_les_titres_sans_derniere_seance():
+    run = "20261218T014700"
+    con = con_with([bar("^GSPC", "2026-12-17", 5000, run), bar("OKK", "2026-12-17", 10, run), bar("OLD", "2026-12-16", 10, run)])
+    f = analyse(con, "src", "2026-12-18")["fraicheur_US"]
+    assert (f["titres_a_jour"], f["titres_actifs_7j"], f["pct"]) == (1, 2, 50.0)
+
+def test_recoupement_des_cas_a_verifier():
+    from checks.prices_quality import RECOUP_SQL
+    run = "20261217T230000"
+    con = con_with([bar("BIO", "2026-12-16", 50, run), bar("BIO", "2026-12-17", 10, run), bar("^GSPC", "2026-12-17", 5000, run)])
+    analyse(con, "src", "2026-12-18")
+    con.execute("CREATE TABLE chk AS SELECT * FROM (VALUES ('tiingo','BIO','2026-12-16',50.0,'x'),('tiingo','BIO','2026-12-17',10.1,'x')) t(provider,ticker,date,close,collected_at)")
+    assert con.execute(RECOUP_SQL.format(src="chk")).fetchone() == (1, 1)
