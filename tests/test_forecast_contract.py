@@ -4,11 +4,12 @@ import pytest
 from research.trading_lab.forecast_contract import Forecast, Actual, score
 
 T = datetime(2026, 12, 18, 14, 25, tzinfo=timezone.utc)
+START = T + timedelta(minutes=5)
 END = T + timedelta(hours=6, minutes=35)
-F = Forecast("synthetic-1", "TEST", T, T, END, "v1", "snapshot-1", 0.02)
+F = Forecast("synthetic-1", "TEST", T, T, START, END, "v1", "snapshot-1", 0.02)
 
 def outcome(value, available=END):
-    return Actual("TEST", END, available, "a1", value)
+    return Actual("TEST", START, END, available, "a1", value)
 
 @pytest.mark.parametrize("value,loss,base", [(0,0.0004,0),(-0.03,0.0025,0.0009)])
 def test_scores(value,loss,base):
@@ -28,3 +29,6 @@ def test_temporal_and_identity_guards():
         score(F,replace(outcome(0),asset_id="OTHER"),END)
     with pytest.raises(ValueError):
         replace(F,cutoff_at=END)
+
+    with pytest.raises(ValueError):
+        replace(F, issued_at=START)
