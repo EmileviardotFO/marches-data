@@ -1,0 +1,18 @@
+name: ECB policy rates — pilot
+on:
+  schedule: [{cron: "43 3 * * 4"}]
+  push:
+    paths:
+      - '.github/workflows/ecb_policy.yml'
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [backfill, incremental], default: incremental}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with:
+      module: ecb_policy
+      mode: ${{ inputs.mode || 'incremental' }}
+      limit: "0"
+      timeout: 15
+    secrets: inherit

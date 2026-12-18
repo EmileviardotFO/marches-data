@@ -187,5 +187,21 @@
    }
   },
   "note": "Pilote une_rt_m, quota numérique ND, période de référence != disponibilité. Couverture série, pas couverture géographique."
+ },
+ "ecb_policy": {
+  "cadence_hours": 200,
+  "licence": "Source: ECB statistics — réutilisation gratuite avec attribution; données originales non modifiées, exceptions tiers; stockage privé.",
+  "keep_raw": false,
+  "seuils": {
+   "backfill": {
+    "min_lignes": 30,
+    "min_couverture_pct": 100
+   },
+   "incremental": {
+    "min_lignes": 30,
+    "min_couverture_pct": 100
+   }
+  },
+  "note": "Pilote 3/3 séries FM taux directeurs, snapshots complets depuis 1999 dans les deux modes. Quota numérique ND. Publication historique ND; pas PIT."
  }
 }
