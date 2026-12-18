@@ -16,6 +16,7 @@ class Forecast:
     asset_id: str
     issued_at: datetime
     cutoff_at: datetime
+    target_start_at: datetime
     target_end_at: datetime
     model_version: str
     input_snapshot_id: str
@@ -23,8 +24,8 @@ class Forecast:
     target_id: str = TARGET
 
     def __post_init__(self):
-        _aware(self.issued_at, self.cutoff_at, self.target_end_at)
-        if not (self.cutoff_at <= self.issued_at < self.target_end_at):
+        _aware(self.issued_at, self.cutoff_at, self.target_start_at, self.target_end_at)
+        if not (self.cutoff_at <= self.issued_at < self.target_start_at < self.target_end_at):
             raise ValueError("Forecast chronology")
         if self.target_id != TARGET or not math.isfinite(self.prediction):
             raise ValueError("Invalid target or prediction")
@@ -34,6 +35,7 @@ class Forecast:
 @dataclass(frozen=True)
 class Actual:
     asset_id: str
+    target_start_at: datetime
     target_end_at: datetime
     available_at: datetime
     version: str
@@ -41,8 +43,8 @@ class Actual:
     target_id: str = TARGET
 
     def __post_init__(self):
-        _aware(self.target_end_at, self.available_at)
-        if self.available_at < self.target_end_at or not self.version or not math.isfinite(self.value):
+        _aware(self.target_start_at, self.target_end_at, self.available_at)
+        if not self.target_start_at < self.target_end_at <= self.available_at or not self.version or not math.isfinite(self.value):
             raise ValueError("Invalid outcome chronology or version")
 
 def score(forecast: Forecast, actual: Actual | None, as_of: datetime) -> dict:
@@ -50,8 +52,8 @@ def score(forecast: Forecast, actual: Actual | None, as_of: datetime) -> dict:
     _aware(as_of)
     if as_of < forecast.issued_at:
         raise ValueError("Resolution before issue")
-    if actual is not None and (actual.asset_id, actual.target_id, actual.target_end_at) != (
-            forecast.asset_id, forecast.target_id, forecast.target_end_at):
+    if actual is not None and (actual.asset_id, actual.target_id, actual.target_start_at, actual.target_end_at) != (
+            forecast.asset_id, forecast.target_id, forecast.target_start_at, forecast.target_end_at):
         raise ValueError("Outcome does not match forecast target")
     if actual is None or actual.available_at > as_of:
         return {"forecast_id":forecast.forecast_id, "status":"pending", "resolved_at":None}
