@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/bis_credit_gap.yml'
+  schedule: [{cron: "43 4 15 * *"}]
   workflow_dispatch:
     inputs:
       mode: {type: choice, options: [backfill, incremental], default: backfill}
@@ -11,7 +12,7 @@ jobs:
     uses: ./.github/workflows/_collect.yml
     with:
       module: bis_credit_gap
-      mode: ${{ inputs.mode || 'backfill' }}
+      mode: ${{ inputs.mode || (github.event_name == 'schedule' && 'incremental') || 'incremental' }}
       limit: "0"
       timeout: 15
     secrets: inherit
