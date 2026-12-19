@@ -1,0 +1,17 @@
+name: BIS — credit gaps
+on:
+  push:
+    paths:
+      - '.github/workflows/bis_credit_gap.yml'
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [backfill, incremental], default: backfill}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with:
+      module: bis_credit_gap
+      mode: ${{ inputs.mode || 'backfill' }}
+      limit: "0"
+      timeout: 15
+    secrets: inherit
