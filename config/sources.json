@@ -194,5 +194,21 @@
    }
   },
   "note": "Pilote 3/3 séries FM taux directeurs, snapshots complets depuis 1999 dans les deux modes. Quota numérique ND. Publication historique ND; pas PIT."
+ },
+ "bis_credit_gap": {
+  "cadence_hours": 800,
+  "licence": "BIS statistics, source BIS mandatory, no additional charge to users, no misleading affiliation; private R2 only",
+  "keep_raw": false,
+  "seuils": {
+   "backfill": {
+    "min_lignes": 1000,
+    "min_couverture_pct": 100
+   },
+   "incremental": {
+    "min_lignes": 1000,
+    "min_couverture_pct": 100
+   }
+  },
+  "note": "WS_CREDIT_GAP, quarterly full snapshots; pilot coverage five economies with 3 types, not global coverage; historical release dates ND, no PIT; quota ND"
  }
 }
