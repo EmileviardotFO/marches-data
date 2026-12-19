@@ -37,7 +37,7 @@ def build():
         files_month += sum(r.get("files", 0) for r in runs if r["started_at"][:7] == today()[:7])
         age = (now_utc() - dt.datetime.fromisoformat(ok[-1]["started_at"])).total_seconds() / 3600 if ok else None
         status = ("jamais exécuté" if not runs else "erreur" if last["status"] == "error" else "partiel" if last["status"] == "partiel"
-                  else "périmé" if age and age > cfg["cadence_hours"] else "ok")
+                  else "périmé" if not cfg.get("manual_only") and age and age > cfg["cadence_hours"] else "ok")
         if status == "ok" and lag is not None and "fraicheur_jours_ouvres" in cfg and lag > cfg["fraicheur_jours_ouvres"]:
             status = f"observations anciennes ({lag} j ouvrés)"           # le collecteur tourne mais la source ne livre plus de données récentes
         rep["sources"][src] = {"statut": status, "dernière réussite": ok[-1]["started_at"] if ok else None, "âge (h)": round(age, 1) if age else None,

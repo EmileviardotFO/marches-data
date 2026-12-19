@@ -1,9 +1,6 @@
 name: World Bank — WDI
 on:
-  push:
-    paths:
-      - '.github/workflows/world_bank.yml'
-      - 'collectors/world_bank.py'
+  schedule: [{cron: '17 03 * * 2'}]
   workflow_dispatch:
     inputs:
       mode: {type: choice, options: [incremental, backfill], default: backfill}
@@ -12,7 +9,7 @@ jobs:
     uses: ./.github/workflows/_collect.yml
     with:
       module: world_bank
-      mode: ${{ inputs.mode || 'backfill' }}
+      mode: ${{ inputs.mode || 'incremental' }}
       limit: "0"
       timeout: 20
     secrets: inherit
