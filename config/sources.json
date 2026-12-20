@@ -210,5 +210,21 @@
    }
   },
   "note": "WS_CREDIT_GAP, quarterly full snapshots; pilot coverage five economies with 3 types, not global coverage; historical release dates ND, no PIT; quota ND"
+ },
+ "cftc_tff": {
+  "cadence_hours": 200,
+  "licence": "CFTC government data — public domain, attribution CFTC; private R2 only",
+  "keep_raw": false,
+  "seuils": {
+   "backfill": {
+    "min_lignes": 500,
+    "min_couverture_pct": 100
+   },
+   "incremental": {
+    "min_lignes": 500,
+    "min_couverture_pct": 100
+   }
+  },
+  "note": "Pilot contract 13874A only; full snapshots; source count verified; release dates unknown, not PIT; no token, numerical quota ND."
  }
 }
