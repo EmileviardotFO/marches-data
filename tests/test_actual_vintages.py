@@ -49,3 +49,26 @@ def test_wrong_target_rejected():
     a=replace(a,actual=replace(a.actual,asset_id="B"))
     with pytest.raises(ValueError):
         resolve(forecast(),[a],t(22))
+
+
+def test_late_old_proof_is_not_latest_publication():
+    a,b=versions()
+    a=replace(a,verified_at=t(22,5),revision_published_at=t(21,5))
+    b=replace(b,revision_published_at=t(21,45))
+    assert resolve(forecast(),[a,b],t(22,10),"as_of_latest")["actual_version"]=="v1"
+    assert resolve(forecast(),[a,b],t(22,10),"as_of_latest_published")["actual_version"]=="v2"
+    assert resolve(forecast(),[a,b],t(22,1),"as_of_latest_published")["actual_version"]=="v2"
+
+def test_publication_unknown_fails_closed():
+    assert resolve(forecast(),versions(),t(22,10),"as_of_latest_published")["status"]=="publication_unknown"
+
+def test_same_publication_is_ambiguous():
+    a,b=versions()
+    a=replace(a,revision_published_at=t(21,5))
+    b=replace(b,revision_published_at=t(21,5))
+    assert resolve(forecast(),[a,b],t(22,10),"as_of_latest_published")["status"]=="ambiguous"
+
+def test_publication_after_receipt_rejected():
+    a,_=versions()
+    with pytest.raises(ValueError):
+        replace(a,revision_published_at=t(22))
