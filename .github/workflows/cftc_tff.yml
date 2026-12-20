@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - '.github/workflows/cftc_tff.yml'
+  schedule: [{cron: '17 22 * * 3,5'}]
   workflow_dispatch:
     inputs:
       mode: {type: choice, options: [backfill, incremental], default: backfill}
@@ -11,7 +12,7 @@ jobs:
     uses: ./.github/workflows/_collect.yml
     with:
       module: cftc_tff
-      mode: ${{ inputs.mode || 'backfill' }}
+      mode: ${{ inputs.mode || 'incremental' }}
       limit: "0"
       timeout: 15
     secrets: inherit
