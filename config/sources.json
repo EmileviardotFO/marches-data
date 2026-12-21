@@ -241,6 +241,7 @@
     "min_couverture_pct": 100
    }
   },
-  "note": "Pilot two US monthly Total Energy series; full snapshots; bounded ZIP; publication historical dates unknown, not PIT; numerical quota ND."
+  "note": "Pilot two US monthly Total Energy series; full snapshots; bounded ZIP; publication historical dates unknown, not PIT; numerical quota ND. 2026-12-21: HTTP 403 twice from Actions; not scheduled, inactive pending approved public access.",
+  "actif": false
  }
 }
