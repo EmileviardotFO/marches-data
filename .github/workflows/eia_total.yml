@@ -1,0 +1,17 @@
+name: EIA — Total Energy pilote
+on:
+  push:
+    paths:
+      - '.github/workflows/eia_total.yml'
+  workflow_dispatch:
+    inputs:
+      mode: {type: choice, options: [backfill, incremental], default: backfill}
+jobs:
+  collect:
+    uses: ./.github/workflows/_collect.yml
+    with:
+      module: eia_total
+      mode: ${{ inputs.mode || 'backfill' }}
+      limit: "0"
+      timeout: 15
+    secrets: inherit
