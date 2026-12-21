@@ -226,5 +226,21 @@
    }
   },
   "note": "Pilot contract 13874A only; full snapshots; source count verified; release dates unknown, not PIT; no token, numerical quota ND."
+ },
+ "eia_total": {
+  "cadence_hours": 800,
+  "licence": "U.S. Energy Information Administration — public domain, attribution and publication date; third-party exceptions; private R2 only",
+  "keep_raw": false,
+  "seuils": {
+   "backfill": {
+    "min_lignes": 1000,
+    "min_couverture_pct": 100
+   },
+   "incremental": {
+    "min_lignes": 1000,
+    "min_couverture_pct": 100
+   }
+  },
+  "note": "Pilot two US monthly Total Energy series; full snapshots; bounded ZIP; publication historical dates unknown, not PIT; numerical quota ND."
  }
 }
