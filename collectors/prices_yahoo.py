@@ -52,9 +52,19 @@ def collect(run, mode, args):
         todo, period = [t for t in tick if t not in skip], "7d"
     else:
         done = set(run.state.get("backfilled", []))
-        todo = [t for t in tick if t not in done and t not in skip][: (args.limit or 1500)]; period = "max"
-        if not todo: run.notes.append("backfill terminé"); run.metrics["coverage_pct"] = 100.0; return
+        pending = [t for t in tick if t not in done and t not in skip]
+        # Rotation des candidats non traites pour eviter de bloquer sur le meme lot.
+        cursor = run.state.get("backfill_cursor", "")
+        pending = [t for t in pending if t > cursor] + [t for t in pending if t <= cursor]
+        todo = pending[: (args.limit or 1500)]; period = "max"
+        if not todo:
+            still_pending = set(tick) - done
+            run.notes.append("backfill: aucun candidat actuellement eligible" if still_pending else "backfill: tous les titres ont deja renvoye des donnees (profondeur non certifiee)")
+            run.metrics.update({"coverage_pct": 0.0 if still_pending else 100.0, "demandes": 0, "restant_backfill": len(still_pending)})
+            return
     frames, got, missing, throttled = [], set(), [], set()
+    stopped = False
+    dates_by_ticker = {}
     deadline = time.time() + 60 * float(os.environ.get("BUDGET_MIN", 100 if mode == "incremental" else 130))   # marge sous les 120 / 150 min des workflows
     part = [0]
 
@@ -64,42 +74,67 @@ def collect(run, mode, args):
             frames.clear(); part[0] += 1
 
     def fetch(batch, pause):
+        nonlocal stopped
         ok = set()
         try:
             df = download(batch, period)
             if not df.empty:
                 frames.append(df); ok = set(df["ticker"].unique())
+                if mode == "backfill":
+                    for ticker, group in df.groupby("ticker"):
+                        days = dates_by_ticker.setdefault(ticker, set())
+                        if len(days) < 2:
+                            days.update(group["date"].dropna().unique()[:2])
         except Exception as e:
             log.warning("lot en échec : %s", e)
+            stopped = True
         if not ok and len(batch) >= 10:
-            throttled.update(batch)                 # lot entièrement vide : limitation de débit, pas un défaut des titres
-        got.update(ok); time.sleep(pause)
+            # Lot entier vide : cause inconnue (limitation possible). Pas de nouvelle
+            # demande a ce fournisseur pendant ce passage ni d'echec impute au titre.
+            stopped = True
+        if stopped:
+            throttled.update(set(batch) - ok)
+        got.update(ok)
+        if not stopped:
+            time.sleep(pause)
         return [t for t in batch if t not in ok]
 
     not_tried = []
     for i in range(0, len(todo), 100):
-        if time.time() > deadline: not_tried += todo[i:]; break
-        missing += fetch(todo[i:i + 100], 3)
+        if stopped or time.time() > deadline: not_tried += todo[i:]; break
+        batch = todo[i:i + 100]
+        missing += fetch(batch, 3)
+        if mode == "backfill": run.state["backfill_cursor"] = batch[-1]
         if sum(len(f) for f in frames) > (2_000_000 if mode == "backfill" else 50_000): flush()   # écriture au fil de l'eau
     # Seconde passe : Yahoo limite le débit (429) sans lever d'erreur — on redemande les absents, plus lentement.
-    if missing:
+    if missing and not stopped and time.time() + 60 < deadline:
         log.info("%s tickers sans données, seconde passe", len(missing)); time.sleep(60)
         retry, missing = missing, []
         for i in range(0, len(retry), 25):
-            if time.time() > deadline: missing += retry[i:]; throttled.update(retry[i:]); break
+            if stopped or time.time() > deadline: missing += retry[i:]; throttled.update(retry[i:]); break
             missing += fetch(retry[i:i + 25], 5)
+    if stopped:
+        throttled.update(missing)  # ne pas conclure sur les titres lors d'un passage interrompu
     missing += not_tried; throttled.update(not_tried)      # pas eu le temps : temporaire, pas un défaut du titre
     throttled -= got
     flush()
     stats = update_failures(fails, got, missing, throttled, day)
-    if mode == "backfill":                          # seul un ticker revenu AVEC des données est marqué traité
-        run.state["backfilled"] = sorted(set(run.state.get("backfilled", [])) | got)
+    if mode == "backfill":
+        # Une ligne seule ne constitue pas un historique. Deux dates restent un
+        # minimum technique, pas un certificat de profondeur ni de continuite.
+        eligible = {t for t, ds in dates_by_ticker.items() if len(ds) >= 2}
+        run.state["backfilled"] = sorted(set(run.state.get("backfilled", [])) | eligible)
+        run.metrics["backfill_une_date"] = len(got - eligible)
+        run.metrics["restant_backfill"] = len(set(tick) - set(run.state["backfilled"]))
+        run.metrics["coverage_pct_history_minimum"] = round(100 * len(eligible) / len(todo), 1) if todo else 0.0
     run.state["universe"] = len(tick)
     cov = round(100 * len(got) / len(todo), 1) if todo else 100.0
-    run.metrics.update({"coverage_pct": cov, "demandes": len(todo), "avec_cours": len(got), "sans_donnees": len(missing),
-                        "dont_limitation_debit": stats["temporaires"], "non_tentes_budget": len(not_tried), "inconnus_presumes_exclus": len(skip),
+    run.metrics.update({"coverage_pct": run.metrics.get("coverage_pct_history_minimum", cov), "coverage_access_pct": cov, "demandes": len(todo), "avec_cours": len(got), "sans_donnees": len(missing),
+                        "dont_limitation_debit": stats["temporaires"],  # compatibilite : temporaires, quota non prouve
+                        "temporaires_ou_non_tentes": stats["temporaires"], "arret_preventif": stopped,
+                        "non_tentes_budget": len(not_tried) if not stopped else 0, "non_tentes_arret": len(not_tried) if stopped else 0, "inconnus_presumes_exclus": len(skip),
                         "inconnus_presumes_total": stats["inconnus_presumes"]})
-    run.notes.append(f"{len(todo)} demandés · {len(got)} avec cours ({cov} %) · {len(missing)} sans données dont {stats['temporaires']} limitation de débit · "
+    run.notes.append(f"{len(todo)} demandés · {len(got)} avec cours ({cov} %) · {len(missing)} sans données dont {stats['temporaires']} temporaires/non tentés (cause ND) · "
                      f"{len(skip)} inconnus présumés non redemandés cette fois (retest hebdo) · univers {len(tick)}")
 
 if __name__ == "__main__":
