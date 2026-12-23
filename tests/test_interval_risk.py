@@ -34,3 +34,39 @@ def test_version_and_resolution():
     assert resolve(i,a,end)["actual_version"] == "a1"
     with pytest.raises(ValueError):
         Interval(f,.05,.01,"i2")
+
+
+@pytest.mark.parametrize("lo,hi,y,expected,lower_penalty,upper_penalty", [
+    (-.02,.02,.01,.04,0,0),
+    (-.02,.02,.03,.44,0,.4),
+    (-.02,.02,-.03,.44,.4,0),
+    (-.05,.05,.03,.10,0,0),
+    (-.02,.02,.02,.04,0,0),
+])
+def test_interval_score_components(lo,hi,y,expected,lower_penalty,upper_penalty):
+    t = datetime(2026,12,23,tzinfo=timezone.utc)
+    start,end = t+timedelta(hours=1),t+timedelta(hours=2)
+    f = Forecast("f","TEST",t,t,start,end,"m","s",.01)
+    i = Interval(f,lo,hi,"i1")
+    a = Actual("TEST",start,end,end,"a1",y)
+    r = resolve(i,a,end)
+    assert r["interval_loss"] == pytest.approx(expected)
+    assert r["lower_penalty"] == pytest.approx(lower_penalty)
+    assert r["upper_penalty"] == pytest.approx(upper_penalty)
+    assert r["interval_loss_id"] == "central_95_interval_score_v1"
+    assert r["interval_alpha"] == .05
+    assert "interval_loss" not in resolve(i,a,t)
+    assert "interval_loss" not in resolve(i,None,end)
+    corrected = replace(a,value=hi,version="a2",available_at=end+timedelta(days=1))
+    assert "interval_loss" not in resolve(i,corrected,end)
+    assert resolve(i,corrected,corrected.available_at)["interval_loss"] == pytest.approx(hi-lo)
+    assert resolve(i,a,end) == r
+
+def test_interval_nonfinite_penalty():
+    t = datetime(2026,12,23,tzinfo=timezone.utc)
+    start,end = t+timedelta(hours=1),t+timedelta(hours=2)
+    f = Forecast("f","TEST",t,t,start,end,"m","s",0)
+    i = Interval(f,1e308,1e308,"i1")
+    a = Actual("TEST",start,end,end,"a1",0)
+    with pytest.raises(ValueError,match="Non-finite interval score"):
+        resolve(i,a,end)
