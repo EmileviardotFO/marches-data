@@ -23,6 +23,15 @@ def resolve(interval: Interval, actual: Actual | None, as_of):
         result["width"] = interval.upper - interval.lower
         if not math.isfinite(result["width"]):
             raise ValueError("Non-finite interval width")
+        # Central 95% interval loss (Gneiting & Raftery, 2007, eq. 43).
+        lower_penalty = 40.0 * max(interval.lower - actual.value, 0.0)
+        upper_penalty = 40.0 * max(actual.value - interval.upper, 0.0)
+        interval_loss = result["width"] + lower_penalty + upper_penalty
+        if not all(map(math.isfinite, (lower_penalty, upper_penalty, interval_loss))):
+            raise ValueError("Non-finite interval score")
+        result.update(interval_loss_id="central_95_interval_score_v1",
+                      interval_alpha=0.05, lower_penalty=lower_penalty,
+                      upper_penalty=upper_penalty, interval_loss=interval_loss)
     return result
 
 def _ll(zeros, ones, p):
