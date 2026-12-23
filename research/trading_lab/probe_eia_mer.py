@@ -1,11 +1,12 @@
 """Bounded read-only qualification of official dated MER archives; no values or credentials logged."""
 import hashlib
 import io
+import re
 import zipfile
 import requests
 
 ROOT = "https://www.eia.gov/totalenergy/data/monthly/Zip_Excel_Month_end/"
-EDITIONS = (("2026-10-29", "MER_2026_10.zip"), ("2026-11-24", "MER_2026_11.zip"))
+EDITIONS = (("2026-12-22", "MER_2026_12.zip"),)
 MAX_BYTES = 64 * 1024**2
 MAX_EXPANDED = 256 * 1024**2
 
@@ -45,6 +46,14 @@ def main():
             count, books, expanded = inventory(body)
             print(f"edition={date} bytes={len(body)} sha256={hashlib.sha256(body).hexdigest()} "
                   f"members={count} spreadsheets={books} expanded_bytes={expanded}")
+            # Only public member-name schema metadata, no observation values.
+            with zipfile.ZipFile(io.BytesIO(body)) as z:
+                candidates = [f.filename for f in z.infolist()
+                              if re.search(r"(?i)(?:^|[^0-9])0?1[._ -]0?1(?:[^0-9]|$)", f.filename)
+                              and f.filename.lower().endswith((".xls", ".xlsx", ".csv"))]
+            print(f"edition={date} table_1_1_candidates={len(candidates)}")
+            for name in candidates[:10]:
+                print(f"table_candidate={name!r}")
             passed += 1
         except (requests.RequestException, ValueError, zipfile.BadZipFile, RuntimeError) as exc:
             print(f"edition={date} failure={type(exc).__name__}")
