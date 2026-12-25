@@ -1,0 +1,450 @@
+{
+ "date": "2026-12-25",
+ "sources": {
+  "ecb_fx": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-24T21:28:53.387763+00:00",
+   "âge (h)": 16.9,
+   "lignes (dernier)": 203,
+   "dernier passage": "2026-12-24T21:28:53.387763+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 203,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-24T21:28:53.387763+00:00",
+    "backfill": "2026-12-14T21:22:18.895445+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-24",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "29 devises, jusqu'au 2026-12-24"
+   ]
+  },
+  "sec_tickers": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-25T13:39:57.449652+00:00",
+   "âge (h)": 0.7,
+   "lignes (dernier)": 10314,
+   "dernier passage": "2026-12-25T13:39:57.449652+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 10314,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-25T13:39:57.449652+00:00",
+    "backfill": null
+   },
+   "Mo vérifiés (dernier)": 0.2,
+   "dernière observation": null,
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "10314 titres"
+   ]
+  },
+  "sec_facts": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-20T09:34:41.221939+00:00",
+   "âge (h)": 124.8,
+   "lignes (dernier)": 20413,
+   "dernier passage": "2026-12-20T09:34:41.221939+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 20413,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-20T09:34:41.221939+00:00",
+    "backfill": "2026-12-14T21:50:42.466495+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.3,
+   "dernière observation": "2026-12-18",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "faits déposés jusqu'au 2026-12-18 (relecture depuis 2026-11-27)"
+   ]
+  },
+  "coingecko": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-25T10:38:58.244444+00:00",
+   "âge (h)": 3.7,
+   "lignes (dernier)": 778,
+   "dernier passage": "2026-12-25T10:38:58.244444+00:00",
+   "mode dernier passage": "backfill",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 778,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-25T06:10:58.320830+00:00",
+    "backfill": "2026-12-25T10:38:58.244444+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-25",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "backfill : 1039/1000 monnaies"
+   ]
+  },
+  "firds": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-21T13:33:24.655018+00:00",
+   "âge (h)": 96.8,
+   "lignes (dernier)": 1662558,
+   "dernier passage": "2026-12-21T13:33:24.655018+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 1662558,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-21T13:33:24.655018+00:00",
+    "backfill": "2026-12-14T21:24:44.479007+00:00"
+   },
+   "Mo vérifiés (dernier)": 21.5,
+   "dernière observation": "2026-12-19",
+   "mesures": {},
+   "erreur": null,
+   "notes": [
+    "831279 instruments (publication du 2026-12-19)"
+   ]
+  },
+  "prices_yahoo": {
+   "statut": "partiel",
+   "dernière réussite": "2026-12-25T02:46:46.820344+00:00",
+   "âge (h)": 11.6,
+   "lignes (dernier)": 59378,
+   "dernier passage": "2026-12-25T10:37:46.592457+00:00",
+   "mode dernier passage": "backfill",
+   "statut dernier passage": "partiel",
+   "lignes dernier passage": 55,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-25T02:46:46.820344+00:00",
+    "backfill": "2026-12-18T12:50:07.384753+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-24",
+   "mesures": {
+    "backfill_une_date": 50,
+    "restant_backfill": 495,
+    "coverage_pct_history_minimum": 0.3,
+    "coverage_pct": 0.3,
+    "coverage_access_pct": 12.9,
+    "demandes": 394,
+    "avec_cours": 51,
+    "sans_donnees": 343,
+    "dont_limitation_debit": 343,
+    "temporaires_ou_non_tentes": 343,
+    "arret_preventif": true,
+    "non_tentes_budget": 0,
+    "non_tentes_arret": 0,
+    "inconnus_presumes_exclus": 118,
+    "inconnus_presumes_total": 379
+   },
+   "erreur": "couverture 0.3 % < seuil 60 %",
+   "notes": [
+    "10224 demandés · 9050 avec cours (88.5 %) · 1174 sans données dont 1174 temporaires/non tentés (cause ND) · 118 inconnus présumés non redemandés cette fois (retest hebdo) · univers 10342"
+   ]
+  },
+  "fred": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-25T01:29:58.717550+00:00",
+   "âge (h)": 12.9,
+   "lignes (dernier)": 5540,
+   "dernier passage": "2026-12-25T01:29:58.717550+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 5540,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-25T01:29:58.717550+00:00",
+    "backfill": null
+   },
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-12-24",
+   "mesures": {
+    "coverage_pct": 100.0,
+    "series": 39,
+    "en_echec": []
+   },
+   "erreur": null,
+   "notes": [
+    "39/39 séries"
+   ]
+  },
+  "gleif": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-20T10:22:39.768523+00:00",
+   "âge (h)": 124.0,
+   "lignes (dernier)": 13131847,
+   "dernier passage": "2026-12-20T10:22:39.768523+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 13131847,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-20T10:22:39.768523+00:00",
+    "backfill": "2026-12-14T22:42:23.962629+00:00"
+   },
+   "Mo vérifiés (dernier)": 171.1,
+   "dernière observation": "2026-12-20",
+   "mesures": {
+    "entites": 3534522,
+    "isin_lei": 9597325
+   },
+   "erreur": null,
+   "notes": [
+    "3534522 entités LEI (publication 2026-12-20) · 9597325 correspondances ISIN→LEI (publication 2026-12-20)"
+   ]
+  },
+  "openfigi": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-25T07:34:55.029517+00:00",
+   "âge (h)": 6.8,
+   "lignes (dernier)": 0,
+   "dernier passage": "2026-12-25T07:34:55.029517+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 0,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-25T07:34:55.029517+00:00",
+    "backfill": "2026-12-14T23:56:11.591902+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": null,
+   "mesures": {
+    "restant_avant": 0,
+    "coverage_pct": 100.0
+   },
+   "erreur": null,
+   "notes": [
+    "univers entièrement rapproché"
+   ]
+  },
+  "prices_check": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-24T14:01:59.805068+00:00",
+   "âge (h)": 24.3,
+   "lignes (dernier)": 6590,
+   "dernier passage": "2026-12-24T14:01:59.805068+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 6590,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-24T14:01:59.805068+00:00",
+    "backfill": null
+   },
+   "Mo vérifiés (dernier)": 0.2,
+   "dernière observation": "2026-12-23",
+   "mesures": {
+    "coverage_pct": 80.7,
+    "tiingo_titres": 45,
+    "twelvedata_titres": 189,
+    "erreurs": 0,
+    "exemples_erreurs": {},
+    "recoupes": 233,
+    "ecart_median_pct": 0.0,
+    "desaccords_2pct": 1,
+    "votes_a_trois": 45,
+    "erreurs_yahoo_confirmees": 0
+   },
+   "erreur": null,
+   "notes": [
+    "233 recoupements · écart médian 0.0 % · 1 désaccords > 2 % · 0 erreurs Yahoo confirmées par les deux sources (sur 45 votes à trois)"
+   ]
+  },
+  "world_bank": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-17T23:09:52.683537+00:00",
+   "âge (h)": 183.2,
+   "lignes (dernier)": 11544,
+   "dernier passage": "2026-12-17T23:09:52.683537+00:00",
+   "mode dernier passage": "backfill",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 11544,
+   "derniere reussite par mode": {
+    "incremental": null,
+    "backfill": "2026-12-17T23:09:52.683537+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.8,
+   "dernière observation": "2025-01-01",
+   "mesures": {
+    "reverified_rows": 58251,
+    "reverified_ids": [
+     "NY.GDP.MKTP.KD.ZG",
+     "FP.CPI.TOTL.ZG",
+     "NE.GDI.TOTL.ZS",
+     "NE.EXP.GNFS.ZS",
+     "FS.AST.PRVT.GD.ZS"
+    ],
+    "coverage_pct": 100.0,
+    "series": 6,
+    "requests_attempted": 2,
+    "failed": [],
+    "parquet_reread_series": 6
+   },
+   "erreur": null,
+   "notes": [
+    "Annual reference periods; aggregates included; publication dates unknown; bulk CSV flags unavailable; not point-in-time."
+   ]
+  },
+  "eurostat": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-21T17:12:21.928537+00:00",
+   "âge (h)": 93.2,
+   "lignes (dernier)": 1700,
+   "dernier passage": "2026-12-21T17:12:21.928537+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 1700,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-21T17:12:21.928537+00:00",
+    "backfill": "2026-12-17T07:04:07.024284+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.0,
+   "dernière observation": "2026-11-01",
+   "mesures": {
+    "requests_attempted": 1,
+    "coverage_pct": 100,
+    "geo_observed": 37,
+    "geo_in_response": 38,
+    "periods_in_response": 47,
+    "nonnull_pct": 95.18,
+    "parquet_reread_rows": 1700,
+    "obs_min_date": "2023-01-01"
+   },
+   "erreur": null,
+   "notes": [
+    "Unemployment monthly SA total; country and aggregate codes; null historical publication dates, no historical PIT."
+   ]
+  },
+  "ecb_policy": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-24T10:55:15.964289+00:00",
+   "âge (h)": 27.5,
+   "lignes (dernier)": 30660,
+   "dernier passage": "2026-12-24T10:55:15.964289+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 30660,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-24T10:55:15.964289+00:00",
+    "backfill": "2026-12-18T07:07:08.129939+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.3,
+   "dernière observation": "2026-12-24",
+   "mesures": {
+    "requests_attempted": 3,
+    "coverage_pct": 100,
+    "series_observed": 3,
+    "series_expected": 3,
+    "series_metrics": {
+     "DFR": {
+      "rows": 10220,
+      "missing": 0,
+      "min_date": "1999-01-01",
+      "max_date": "2026-12-24"
+     },
+     "MRR_RT": {
+      "rows": 10220,
+      "missing": 0,
+      "min_date": "1999-01-01",
+      "max_date": "2026-12-24"
+     },
+     "MLFR": {
+      "rows": 10220,
+      "missing": 0,
+      "min_date": "1999-01-01",
+      "max_date": "2026-12-24"
+     }
+    },
+    "parquet_reread_rows": 30660
+   },
+   "erreur": null,
+   "notes": [
+    "Source: ECB statistics; rates percent per annum, reference/effective dates not release dates; no historical PIT."
+   ]
+  },
+  "bis_credit_gap": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-19T07:08:57.388366+00:00",
+   "âge (h)": 151.2,
+   "lignes (dernier)": 24752,
+   "dernier passage": "2026-12-19T07:08:57.388366+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 24752,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-19T07:08:57.388366+00:00",
+    "backfill": "2026-12-19T07:06:29.580381+00:00"
+   },
+   "Mo vérifiés (dernier)": 1.2,
+   "dernière observation": "2026-06-30",
+   "mesures": {
+    "requests_attempted": 1,
+    "coverage_pct": 100.0,
+    "panel_expected": 5,
+    "panel_complete": 5,
+    "economies": 44,
+    "series": 132,
+    "missing": 0,
+    "archive_bytes": 255277,
+    "min_date": "1947-12-31",
+    "max_date": "2026-06-30",
+    "parquet_reread_rows": 24752,
+    "verified_at": "2026-12-19T07:10:27.552725+00:00"
+   },
+   "erreur": null,
+   "notes": [
+    "Source: Bank for International Settlements, WS_CREDIT_GAP; quarterly reference dates, not release dates; not historical PIT."
+   ]
+  },
+  "cftc_tff": {
+   "statut": "ok",
+   "dernière réussite": "2026-12-24T02:41:47.468137+00:00",
+   "âge (h)": 35.7,
+   "lignes (dernier)": 1073,
+   "dernier passage": "2026-12-24T02:41:47.468137+00:00",
+   "mode dernier passage": "incremental",
+   "statut dernier passage": "ok",
+   "lignes dernier passage": 1073,
+   "derniere reussite par mode": {
+    "incremental": "2026-12-24T02:41:47.468137+00:00",
+    "backfill": "2026-12-20T07:04:12.814886+00:00"
+   },
+   "Mo vérifiés (dernier)": 0.3,
+   "dernière observation": "2026-12-21",
+   "mesures": {
+    "requests_attempted": 2,
+    "coverage_pct": 100,
+    "provider_rows": 1073,
+    "panel_expected": 1,
+    "panel_complete": 1,
+    "parquet_reread_rows": 1073,
+    "min_date": "2006-06-13",
+    "max_date": "2026-12-21",
+    "response_bytes": 380884,
+    "verified_at": "2026-12-24T02:42:13.656397+00:00"
+   },
+   "erreur": null,
+   "notes": [
+    "CFTC TFF futures-only, single contract; position date is not release date; snapshot not PIT."
+   ]
+  }
+ },
+ "coverage": {
+  "actions/ETF avec un cours < 7 jours": "9719 / 10342",
+  "instruments UE référencés (FIRDS)": 831279,
+  "sociétés US référencées (SEC)": 10314,
+  "crypto : backfill 365 j": "1039 / 1000"
+ },
+ "quality": {
+  "lignes de cours (10 j)": 74255,
+  "cours nuls ou négatifs": 0,
+  "variations > 50 % en un jour (à vérifier)": 417
+ },
+ "costs": {
+  "R2 stockage": "1.53 Go / 10 Go gratuits",
+  "R2 écritures du mois (≈)": "3885 / 1 000 000",
+  "CoinGecko appels du mois": "1875 / 10000",
+  "GitHub Actions": "0 $ (dépôt public)"
+ },
+ "alerts": [
+  "prices_yahoo : partiel"
+ ]
+}
