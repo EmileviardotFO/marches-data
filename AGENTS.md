@@ -104,7 +104,7 @@ OpenFIGI (identifiants), GLEIF (LEI des émetteurs), FRED (macro US, CSV sans cl
 | `fred` | 39 séries macro US (`config/fred_series.txt`), CSV public sans clé | lun-ven 21:27 | 190 684 observations |
 | `gleif` | entités LEI (golden copy) + correspondance ISIN→LEI, CC0 | dim. 04:41 | 3 527 236 entités · 9 596 285 ISIN→LEI |
 | `openfigi` | ISIN FIRDS (actions ES/EP/EC/EF/EL/ED, fonds/ETF CE/CI — **pas EY**, produits structurés) → tickers, places, FIGI | toutes les 2 h jusqu'à couverture, puis rafraîchissement à 90 jours | ≈ 49 cotations par ISIN, 97,6 % rapprochés |
-| `prices_stooq` | recoupement des cours Yahoo | **désactivé** (`actif: false`) : Stooq renvoie une page HTML aux serveurs GitHub | — |
+| `prices_stooq` | recoupement des cours Yahoo | **désactivé** (`actif: false`) : vérifie le navigateur du visiteur (vu le 25/12/2026, même page que l'échec du 14/12) et demande une clé gratuite, secret `STOOQ_KEY` (obtenue par captcha sur `https://stooq.com/q/d/?s=aapl.us&get_apikey`). Passage manuel, ou lancé par Noé ; `actif: true` après un premier succès | — |
 
 Clé facultative `OPENFIGI_KEY` (gratuite) : 100 fois plus rapide. Une source alternative de cours à clé gratuite reste à choisir pour le recoupement.
 Diagnostic : workflow « Diagnostic » (`checks/inspect.py`) — comptages et données ouvertes uniquement, car les journaux du dépôt public sont lisibles par tous.
