@@ -16,6 +16,7 @@ class Stooq(unittest.TestCase):
     def test_reasons_are_clear(self):
         self.assertIn("demande une clé", self.ask("<!DOCTYPE html><html>Get your apikey")[0])
         self.assertIn("page web", self.ask("<!DOCTYPE html><html>x")[0])
+        self.assertIn("refuse ce programme", self.ask("<!DOCTYPE html><html>This site requires JavaScript to verify your browser.")[0])
         self.assertIn("quota", self.ask("Exceeded the daily hits limit")[0])
 
     def test_key_never_leaks(self):

@@ -134,7 +134,7 @@
    }
   },
   "actif": false,
-  "note": "désactivé le 14/12/2026 : page HTML au lieu des cours. Stooq exige une clé gratuite depuis le printemps 2026 (secret STOOQ_KEY). À réactiver après un premier passage manuel réussi."
+  "note": "désactivé le 14/12/2026 : page HTML de vérification du navigateur au lieu des cours. Stooq exige aussi une clé gratuite depuis le printemps 2026 (secret STOOQ_KEY). Non prouvé que la clé suffise à un serveur. À réactiver après un premier passage manuel réussi."
  },
  "prices_check": {
   "cadence_hours": 30,
