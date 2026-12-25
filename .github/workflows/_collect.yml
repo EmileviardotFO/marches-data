@@ -20,6 +20,7 @@ jobs:
       OPENFIGI_KEY: ${{ secrets.OPENFIGI_KEY }}
       TIINGO_KEY: ${{ secrets.TIINGO_KEY }}
       TWELVEDATA_KEY: ${{ secrets.TWELVEDATA_KEY }}
+      STOOQ_KEY: ${{ secrets.STOOQ_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
