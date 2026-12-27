@@ -74,7 +74,8 @@ def build():
     return rep
 
 def to_md(rep):
-    L = [f"# Santé des données — {rep['date']}", ""]
+    # propriétés Obsidian : la note est recopiée dans le coffre « Cerveau » (règles : son AGENTS.md)
+    L = ["---", "type: suivi", "agent: marches-data", f"maj: {rep['date']}", "---", f"# Santé des données — {rep['date']}", ""]
     L += ["**Alertes** : " + ("aucune" if not rep["alerts"] else "; ".join(rep["alerts"])), "", "## Sources", "| Source | Statut | Dernière réussite | Dernière observation | Lignes (dernier succès) | Mo vérifiés (dernier passage) | Détail |", "|---|---|---|---|---|---|---|"]
     for s, v in rep["sources"].items():
         L.append(f"| {s} | {v['statut']} | {(v['dernière réussite'] or '—')[:16]} | {v['dernière observation'] or '—'} | {v['lignes (dernier)']} | {v['Mo vérifiés (dernier)']} | {v['erreur'] or '; '.join(v['notes'] or [])} |")

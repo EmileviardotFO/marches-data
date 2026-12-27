@@ -37,7 +37,7 @@ jobs:
           D="/tmp/cerveau/20 Patrimoine/Bourse/Marchés quotidiens/Screeners"; mkdir -p "$D"
           for f in out/screeners/*.md; do n=$(basename "$f" .md); cp "$f" "$D/Screeners $n.md"; done
           S=$(ls docs/rapports/sante/*.md | sort | tail -1)
-          { printf -- "---\ntype: suivi\nagent: marches-data\nmaj: %s\n---\n" "$(date -u +%F)"; echo "> Note réécrite chaque matin par le workflow de rapports de marches-data (ne pas modifier à la main). Suivi du projet : [[Invest Outlook — Projet]]."; echo; cat "$S"; } \
+          { printf -- "---\ntype: suivi\nagent: marches-data\nmaj: %s\n---\n" "$(date -u +%F)"; echo "> Note réécrite chaque matin par le workflow de rapports de marches-data (ne pas modifier à la main). Suivi du projet : [[Invest Outlook — Projet]]."; echo; awk 'NR==1&&/^---$/{t=1;next} t&&/^---$/{t=0;next} !t' "$S"; } \
             > "/tmp/cerveau/20 Patrimoine/Bourse/Marchés quotidiens/Santé du socle de données.md"
           cd /tmp/cerveau && git config user.name "marches-data bot" && git config user.email "actions@users.noreply.github.com"
           git add -A && (git diff --cached --quiet || git commit -m "marches-data: screeners et santé du socle $(date -u +%F)")

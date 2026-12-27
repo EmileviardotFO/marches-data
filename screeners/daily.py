@@ -55,7 +55,7 @@ def run():
             FROM e WINDOW w AS (PARTITION BY ticker ORDER BY d))
         WHERE rn=1 AND d >= current_date - 6 AND dv20_eur > {LIQ_EUR} AND n_obs >= {MIN_COURT}""")
     last = con.execute(f"SELECT max(d), count(*), sum(n_obs >= {MIN_52S}) FROM m").fetchone()
-    L = [f"# Screeners — {today()}", "",
+    L = ["---", "type: compte-rendu", "agent: marches-data", f"maj: {today()}", "---", f"# Screeners — {today()}", "",
          f"Dernière séance : **{last[0]}** · {last[1]} titres liquides (≥ 5 M€/jour en moyenne sur 20 séances, convertis au taux BCE), "
          f"dont {last[2]} avec au moins {MIN_52S} séances d'historique. Variations calculées sur cours ajustés. Règles simples, pas des recommandations.", ""]
     H = f"n_obs >= {MIN_52S}"
