@@ -1,9 +1,10 @@
 # Marchés — santé des données
 
-Mis à jour le 2026-12-27. Ce site public ne contient que des indicateurs techniques (volumes, fraîcheur, couverture).
+Mis à jour le 2026-12-28. Ce site public ne contient que des indicateurs techniques (volumes, fraîcheur, couverture).
 Les screeners et tout cours de marché restent privés : stockage R2 et coffre Obsidian « cerveau ».
 
 ## Santé des données
+- [2026-12-28](rapports/sante/2026-12-28.html)
 - [2026-12-27](rapports/sante/2026-12-27.html)
 - [2026-12-26](rapports/sante/2026-12-26.html)
 - [2026-12-25](rapports/sante/2026-12-25.html)
@@ -13,4 +14,3 @@ Les screeners et tout cours de marché restent privés : stockage R2 et coffre O
 - [2026-12-21](rapports/sante/2026-12-21.html)
 - [2026-12-20](rapports/sante/2026-12-20.html)
 - [2026-12-19](rapports/sante/2026-12-19.html)
-- [2026-12-18](rapports/sante/2026-12-18.html)
