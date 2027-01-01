@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'research/trading_lab/inventory.py'
+      - 'research/trading_lab/pilot.py'
       - '.github/workflows/trading_lab_inventory.yml'
   workflow_dispatch:
 permissions:
@@ -19,5 +20,6 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: {python-version: '3.12', cache: pip}
-      - run: pip install -r requirements.txt
+      - run: pip install -r requirements.txt 'exchange-calendars>=4.9,<5'
       - run: python -m research.trading_lab.inventory
+      - run: python -m research.trading_lab.pilot
